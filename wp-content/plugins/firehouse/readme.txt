@@ -338,8 +338,8 @@ terms and privacy policies are above.
 == Changelog ==
 
 = 0.3.3 =
-0.3.2 and the changes below. Its GitHub release stays a draft until it has passed GSL's
-security review.
+The version for GSL's security review, in place of 0.3.2: 0.3.2 and the changes below.
+Its GitHub release stays a draft until it has passed that review.
 * The landing page shows one FireHouse logo, the hero's, now larger: the FireHouse bar
   leaves its own out there. Every other page keeps the bar's.
 * A new import's landing page has no caption under the projects count. A landing page
@@ -353,8 +353,9 @@ security review.
   the hook keeps it at the top of the FireHouse area.
 
 = 0.3.2 =
-The version offered for GSL's security review, in place of 0.3.1: 0.3.1 and the change
-below. Its GitHub release stays a draft until it has passed that review.
+0.3.1 and the change below, offered for GSL's security review in place of 0.3.1. It
+passed that review, and 0.3.3 took its place to carry the changes above; its GitHub
+release stays an unpublished draft.
 * Analyze results asks Google's Gemini Enterprise Agent Platform, formerly Vertex AI,
   in place of Cloudflare Workers AI; GSL's IT services issue the key from a GSL Google
   Cloud project. The models are Gemini 3.8 Flash, picked to start with, Gemini 4 Argon

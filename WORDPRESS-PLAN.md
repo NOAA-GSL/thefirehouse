@@ -2471,12 +2471,12 @@ Phase 8's screen-reader audit covers them too.*
   for installing it on GSL's sites. 0.3.1 took its place on 18 November (Eric), before
   anything was sent, to carry the Workers AI key saved on FireHouse → Settings, and
   0.3.2 took 0.3.1's place on 19 November (Eric), again before anything was sent, to
-  carry the move to Google's Agent Platform (#85). 0.3.2's release stays a draft until
-  the security review passes it, and 0.3.0's and 0.3.1's stay unpublished. 0.3.3
-  followed on 7 December (Eric), after 0.3.2 had been sent for that review, to carry
-  the skip link at `wp_body_open` (#88) and the landing page's single logo, its
-  projects count without a caption and the explorer's whole summaries (#89). Its
-  release stays a draft until the security review passes it.*
+  carry the move to Google's Agent Platform (#85). 0.3.2 passed the security review,
+  and 0.3.3 took its place on 7 December (Eric), to carry the skip link at
+  `wp_body_open` (#88) and the landing page's single logo, its projects count without
+  a caption and the explorer's whole summaries (#89). 0.3.3's release stays a draft
+  until the security review passes it, and 0.3.0's, 0.3.1's and 0.3.2's stay
+  unpublished.*
 - A runbook for editors and for administrators, including how to remove a project
   for good (trash, then Delete Permanently, which takes its fields and revisions
   with it). *Started 16 November, ahead of the phase at Eric's request, as the
