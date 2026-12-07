@@ -186,7 +186,10 @@ A Firehouse page is stacked like this:
    without JavaScript they stay in the bar, on a row of their own.
    Today's header stays pinned while the page scrolls; whether the bar does depends on
    how GSL's header behaves, and is settled in Phase 3. *Settled: GSL's header scrolls
-   away, so the bar stays pinned, as today's header does.*
+   away, so the bar stays pinned, as today's header does.* *On the landing page the
+   bar leaves its wordmark out, and the hero's full FireHouse logo, now larger, is the
+   page's one logo (Stephanie and Emily, 18 November; the other pages keep the bar's,
+   Eric, 7 December).*
 3. **The Firehouse page** in the current design: the atmosphere background, glass
    panels, Archivo and Public Sans (open question 10), the cards and the ember accent,
    all scoped under `.fh-app` (rule 9). It ends with the disclaimer.
@@ -1027,7 +1030,11 @@ link-preview bots, caching, and `noindex`. So does the check that Stephanie and 
 can do every editing task on their own, without a developer (Phase 6), since on the
 local copy Eric is always there. *Eric, 16 November: one session with Stephanie and
 Emily covers Phases 4 to 6, after his own Phase 6 walkthrough, each signed in with a
-FireHouse Editor account of their own on the local copy.*
+FireHouse Editor account of their own on the local copy.* *Changed after their 18
+November meeting: the landing page's projects count lost its caption, "Completed DESI
+and testbed research", with no new wording (Emily and Stephanie); the landing page
+has one logo (see Look and feel); and the explorer's tiles show each summary in full,
+where they cut it off after two lines.*
 
 ### Phase 0 — Reference, decisions, groundwork (1–1.5 weeks)
 

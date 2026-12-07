@@ -25,7 +25,7 @@ A project's screen has two boxes.
 
 **Editorial fields** are the FireHouse team's own words. You can change them at any time:
 
-- **Summary:** one or two lines under the title on the project explorer's tiles. The import starts it with the abstract's first sentence; shorten or rewrite it.
+- **Summary:** shown in full under the title on the project explorer's tiles, so keep it to a sentence. The import starts it with the abstract's first sentence; shorten or rewrite it.
 - **Publication status:** whether the research has been published, shown at the top of the project's page. The survey doesn't ask, so it starts as None.
 - **Geography note:** a few words beside the project's regions on its page, such as "Front Range". Leave it empty if the survey names no region.
 - **Full record link:** where the full record is kept, starting with https:// or http://. The project's page links to it as "View full record".

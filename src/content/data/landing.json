@@ -11,8 +11,7 @@
     {
       "id": "projects",
       "source": "publishedProjectCount",
-      "label": "Projects analyzed",
-      "caption": "Completed DESI and testbed research"
+      "label": "Projects analyzed"
     },
     {
       "id": "needs",

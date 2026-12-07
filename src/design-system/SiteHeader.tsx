@@ -27,7 +27,8 @@ export interface SiteHeaderProps {
 
 /**
  * Primary site navigation: NOAA/GSL identity lockup, wordmark, nav links, theme
- * toggle and the "Submit a Finding" CTA.
+ * toggle and the "Submit a Finding" CTA. On the landing page the wordmark is left
+ * out, since the hero shows the full one.
  *
  * Two things were added on top of the design system component, both required by the
  * brief (§9.2): a mobile disclosure menu — the source was a single flex row that
@@ -47,6 +48,9 @@ export function SiteHeader({
   const menuId = useId();
   const menuButton = useRef<HTMLButtonElement>(null);
   const { pathname } = useLocation();
+  // The landing page's hero carries the full FireHouse wordmark, so the header leaves
+  // its own smaller one out there, and the page has one FireHouse logo.
+  const onLanding = pathname === '/';
 
   // Close the mobile menu whenever the route changes.
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -118,11 +122,15 @@ export function SiteHeader({
         >
           <img src={noaaLogo} alt="" className="fh-header__logo-noaa" />
           <img src={gslLogo} alt="" className="fh-header__logo-gsl" />
-          <span className="fh-header__divider" aria-hidden="true" />
-          <span className="fh-header__brand">
-            <BrandMark height={32} />
-            <span className="fh-header__wordmark">{siteName}</span>
-          </span>
+          {!onLanding && (
+            <>
+              <span className="fh-header__divider" aria-hidden="true" />
+              <span className="fh-header__brand">
+                <BrandMark height={32} />
+                <span className="fh-header__wordmark">{siteName}</span>
+              </span>
+            </>
+          )}
         </Link>
 
         <nav className="fh-header__nav" aria-label="Primary">

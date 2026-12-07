@@ -670,15 +670,13 @@
   color: var(--color-text-primary);
 }
 
+/* Shown whole: an editor writes the summary for the tile (the project screen's
+   Summary field), so cutting it off at a line count would hide words written to be
+   read here. A long one makes its tile taller; the editor shortens it. */
 .fh-app .fh-tile__summary {
   margin: 0;
   font: var(--text-body-sm);
   color: var(--color-text-secondary);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .fh-app .fh-tile__meta {
@@ -1552,12 +1550,15 @@
   }
 }
 
-.fh-app .fh-hero__logo {
+/* The page's logo (the FireHouse bar shows none on this page). Sized by its width,
+   so it is 300px wide and about 96px tall wherever that fits, and narrows with the
+   panel on a small phone; the artwork is 752 by 240. Two classes, so `.fh-brand`'s
+   own width can't win by coming later in the stylesheet. */
+.fh-app .fh-hero__panel .fh-hero__logo {
   align-self: flex-start;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-  object-position: left center;
+  width: min(100%, 300px);
+  height: auto;
+  aspect-ratio: 752 / 240;
   margin-bottom: var(--space-xs);
 }
 

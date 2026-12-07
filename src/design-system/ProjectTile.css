@@ -216,15 +216,13 @@
   color: var(--color-text-primary);
 }
 
+/* Shown whole: an editor writes the summary for the tile (the project screen's
+   Summary field), so cutting it off at a line count would hide words written to be
+   read here. A long one makes its tile taller; the editor shortens it. */
 .fh-tile__summary {
   margin: 0;
   font: var(--text-body-sm);
   color: var(--color-text-secondary);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .fh-tile__meta {
