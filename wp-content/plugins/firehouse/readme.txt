@@ -3,7 +3,7 @@ Tags: research, social science, fire weather, wildfire, science communication
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.3.2
+Stable tag: 0.3.3
 License: Apache-2.0
 License URI: https://www.apache.org/licenses/LICENSE-2.0
 
@@ -38,8 +38,9 @@ it; FireHouse Editors have no Media Library. Every
 FireHouse address (projects, topics and pages under /firehouse/) gets the plugin's
 frame: the theme's header and footer, with the
 FireHouse area between them in the plugin's own stylesheets and fonts. A FireHouse
-bar under the theme's header carries the FireHouse wordmark and links, and the Submit
-a Finding button once the settings give it an address. The theme's hero background
+bar under the theme's header carries the FireHouse wordmark (on the landing page,
+the hero's logo instead) and links, and the Submit a Finding button once the settings
+give it an address. The theme's hero background
 and the mission section above its footer are hidden on those pages. Every FireHouse
 page ends with a disclaimer that researchers' findings are their own, not NOAA's, and
 a missing FireHouse address shows the FireHouse not-found page. Each project's page
@@ -337,12 +338,15 @@ terms and privacy policies are above.
 
 == Changelog ==
 
-= Unreleased =
+= 0.3.3 =
+The version for GSL's security review, in place of 0.3.2: 0.3.2 and the changes below.
+Its GitHub release stays a draft until it has passed that review.
 * The landing page shows one FireHouse logo, the hero's, now larger: the FireHouse bar
   leaves its own out there. Every other page keeps the bar's.
-* A new import's landing page has no caption under the projects count. A landing page
-  already imported keeps "Completed DESI and testbed research" until an editor clears
-  the count's Caption field in the block editor.
+* The seed bundle's landing page has no caption under the projects count, so a site
+  imported from a bundle built with 0.3.3 or later shows none. A landing page imported
+  from an older bundle keeps "Completed DESI and testbed research" until an editor
+  clears the count's Caption field in the block editor.
 * The explorer's tiles show each project's summary in full, where they cut it off
   after two lines. The project screen's Summary field says so.
 * The skip link goes before the theme's header when the theme fires `wp_body_open`:
@@ -351,8 +355,9 @@ terms and privacy policies are above.
   the hook keeps it at the top of the FireHouse area.
 
 = 0.3.2 =
-The version offered for GSL's security review, in place of 0.3.1: 0.3.1 and the change
-below. Its GitHub release stays a draft until it has passed that review.
+0.3.1 and the change below, offered for GSL's security review in place of 0.3.1. It
+passed that review, and 0.3.3 took its place to carry the changes above; its GitHub
+release stays an unpublished draft.
 * Analyze results asks Google's Gemini Enterprise Agent Platform, formerly Vertex AI,
   in place of Cloudflare Workers AI; GSL's IT services issue the key from a GSL Google
   Cloud project. The models are Gemini 3.8 Flash, picked to start with, Gemini 4 Argon
