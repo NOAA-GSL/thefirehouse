@@ -38,8 +38,9 @@ it; FireHouse Editors have no Media Library. Every
 FireHouse address (projects, topics and pages under /firehouse/) gets the plugin's
 frame: the theme's header and footer, with the
 FireHouse area between them in the plugin's own stylesheets and fonts. A FireHouse
-bar under the theme's header carries the FireHouse wordmark and links, and the Submit
-a Finding button once the settings give it an address. The theme's hero background
+bar under the theme's header carries the FireHouse wordmark (on the landing page,
+the hero's logo instead) and links, and the Submit a Finding button once the settings
+give it an address. The theme's hero background
 and the mission section above its footer are hidden on those pages. Every FireHouse
 page ends with a disclaimer that researchers' findings are their own, not NOAA's, and
 a missing FireHouse address shows the FireHouse not-found page. Each project's page
@@ -342,9 +343,10 @@ The version for GSL's security review, in place of 0.3.2: 0.3.2 and the changes 
 Its GitHub release stays a draft until it has passed that review.
 * The landing page shows one FireHouse logo, the hero's, now larger: the FireHouse bar
   leaves its own out there. Every other page keeps the bar's.
-* A new import's landing page has no caption under the projects count. A landing page
-  already imported keeps "Completed DESI and testbed research" until an editor clears
-  the count's Caption field in the block editor.
+* The seed bundle's landing page has no caption under the projects count, so a site
+  imported from a bundle built with 0.3.3 or later shows none. A landing page imported
+  from an older bundle keeps "Completed DESI and testbed research" until an editor
+  clears the count's Caption field in the block editor.
 * The explorer's tiles show each project's summary in full, where they cut it off
   after two lines. The project screen's Summary field says so.
 * The skip link goes before the theme's header when the theme fires `wp_body_open`:
