@@ -215,7 +215,7 @@ export interface Project {
   slug: string;
   title: string;
   /**
-   * One- or two-line summary shown on the grid tile. *Editorial* — seeded by the
+   * Short summary shown in full on the grid tile. *Editorial* — seeded by the
    * import script with the abstract's first sentence until an editor writes one.
    */
   summary: string;

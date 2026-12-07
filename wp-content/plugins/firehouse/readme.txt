@@ -338,6 +338,13 @@ terms and privacy policies are above.
 == Changelog ==
 
 = Unreleased =
+* The landing page shows one FireHouse logo, the hero's, now larger: the FireHouse bar
+  leaves its own out there. Every other page keeps the bar's.
+* A new import's landing page has no caption under the projects count. A landing page
+  already imported keeps "Completed DESI and testbed research" until an editor clears
+  the count's Caption field in the block editor.
+* The explorer's tiles show each project's summary in full, where they cut it off
+  after two lines. The project screen's Summary field says so.
 * The skip link goes before the theme's header when the theme fires `wp_body_open`:
   first on the page, or right after WordPress's toolbar for someone signed in. A
   keyboard or screen-reader user reaches it before the header's menu. A theme without
