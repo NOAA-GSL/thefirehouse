@@ -3,7 +3,7 @@ Tags: research, social science, fire weather, wildfire, science communication
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.3.2
+Stable tag: 0.3.3
 License: Apache-2.0
 License URI: https://www.apache.org/licenses/LICENSE-2.0
 
@@ -337,7 +337,9 @@ terms and privacy policies are above.
 
 == Changelog ==
 
-= Unreleased =
+= 0.3.3 =
+0.3.2 and the changes below. Its GitHub release stays a draft until it has passed GSL's
+security review.
 * The landing page shows one FireHouse logo, the hero's, now larger: the FireHouse bar
   leaves its own out there. Every other page keeps the bar's.
 * A new import's landing page has no caption under the projects count. A landing page
