@@ -112,9 +112,11 @@ export function SiteHeader({
   return (
     <header className="fh-header">
       <div className="fh-header__bar fh-container">
-        {/* aria-label rather than extra hidden text: the logos are decorative and the
-            wordmark is already visible, so a hidden span would just make the link
-            announce its own name twice. */}
+        {/* aria-label rather than extra hidden text: the logos are decorative and,
+            except on the landing page, the wordmark is visible, so a hidden span would
+            just make the link announce its own name twice. On the landing page the
+            link shows only the NOAA and GSL logos, and the label still names where it
+            goes. */}
         <Link
           to="/"
           className="fh-header__lockup"

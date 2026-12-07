@@ -672,11 +672,14 @@
 
 /* Shown whole: an editor writes the summary for the tile (the project screen's
    Summary field), so cutting it off at a line count would hide words written to be
-   read here. A long one makes its tile taller; the editor shortens it. */
+   read here. A long one makes its tile taller; the editor shortens it. A word too
+   long for the tile, such as a pasted address, breaks rather than run past its edge,
+   where the tile would cut it off. */
 .fh-app .fh-tile__summary {
   margin: 0;
   font: var(--text-body-sm);
   color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
 }
 
 .fh-app .fh-tile__meta {
