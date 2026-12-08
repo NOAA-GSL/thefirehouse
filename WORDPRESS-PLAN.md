@@ -2156,7 +2156,11 @@ number of changes down: what isn't needed for it says *After launch*.
     the author, whose name and sign-in name oEmbed, the feeds and the users sitemap
     publish (the security re-check). So a draft's Preview is an autosave, which
     WordPress saves into the draft only for its author, and shows the fields as last
-    saved.*
+    saved. On 8 December the Publish box stopped offering Status, Visibility and the
+    date, and says the area is always published and public instead: a save keeps a
+    topic's status, so a draft Eric chose there was quietly put back, a topic's page
+    shows no password form, and a future date only made Update say Schedule (the
+    Section 508 review).*
   - *The landing and About pages' words: `Page_Words` (#53), the text fields (#54),
     then the team cards (15 November): a team card can be added, removed and moved,
     the focus following and screen readers told, with its portrait chosen from the
@@ -2474,9 +2478,8 @@ Phase 8's screen-reader audit covers them too.*
   carry the move to Google's Agent Platform (#85). 0.3.2 passed the security review,
   and 0.3.3 took its place on 7 December (Eric), to carry the skip link at
   `wp_body_open` (#88) and the landing page's single logo, its projects count without
-  a caption and the explorer's whole summaries (#89). 0.3.3's release stays a draft
-  until the security review passes it, and 0.3.0's, 0.3.1's and 0.3.2's stay
-  unpublished.*
+  a caption and the explorer's whole summaries (#89). 0.3.3's release is published
+  (Eric, 7 December), and 0.3.0's, 0.3.1's and 0.3.2's stay unpublished.*
 - A runbook for editors and for administrators, including how to remove a project
   for good (trash, then Delete Permanently, which takes its fields and revisions
   with it). *Started 16 November, ahead of the phase at Eric's request, as the

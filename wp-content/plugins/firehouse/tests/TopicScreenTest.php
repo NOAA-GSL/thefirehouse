@@ -805,6 +805,7 @@ final class TopicScreenTest extends WordPressTestCase {
 		$this->assertNotFalse( has_filter( 'bulk_actions-edit-fh_topic', array( Topic_Screen::class, 'bulk_actions' ) ) );
 		$this->assertNotFalse( has_filter( 'manage_fh_topic_posts_columns', array( Topic_Screen::class, 'columns' ) ) );
 		$this->assertNotFalse( has_action( 'post_submitbox_minor_actions', array( Topic_Screen::class, 'preview_note' ) ) );
+		$this->assertNotFalse( has_action( 'post_submitbox_misc_actions', array( Topic_Screen::class, 'publish_box' ) ) );
 		$this->assertFalse( has_action( 'save_post_fh_project', array( Topic_Screen::class, 'save' ) ) );
 	}
 
@@ -854,6 +855,37 @@ final class TopicScreenTest extends WordPressTestCase {
 		ob_start();
 		Topic_Screen::preview_note( $this->posts[11] );
 		$this->assertSame( '', ob_get_clean(), 'A project.' );
+	}
+
+	/**
+	 * A topic's Publish box says it's always published and public, in place of the
+	 * Status and Visibility settings, which its screen hides: a save keeps a topic
+	 * published whatever they send. A project's box keeps them.
+	 */
+	public function test_the_publish_box_says_a_topic_is_always_published(): void {
+		ob_start();
+		Topic_Screen::publish_box( $this->posts[40] );
+		$this->assertSame( '<div class="misc-pub-section misc-pub-post-status fh-publish-fixed">Status: <strong>Published</strong><br>A topic area is always published and public: it can’t be a draft, pending review or private, or have a password.</div>', ob_get_clean() );
+
+		ob_start();
+		Topic_Screen::publish_box( $this->posts[11] );
+		$this->assertSame( '', ob_get_clean(), 'A project.' );
+
+		$styles = array();
+		Functions\when( 'wp_add_inline_style' )->alias(
+			static function ( string $handle, string $css ) use ( &$styles ): bool {
+				$styles[] = $css;
+				return true;
+			}
+		);
+		Functions\when( 'get_transient' )->justReturn( false );
+		Functions\when( 'delete_transient' )->justReturn( true );
+		$_GET = array( 'post' => '40' );
+		Topic_Screen::load();
+		Project_Screen::load();
+		$this->assertCount( 1, $styles, 'The topic\'s screen only: post 40 is no project.' );
+		$this->assertStringEndsWith( Topic_Screen::FIXED_STYLE, $styles[0] );
+		$this->assertSame( '#submitdiv .misc-pub-post-status:not(.fh-publish-fixed),#submitdiv .misc-pub-visibility,#submitdiv .misc-pub-curtime{display:none}', Topic_Screen::FIXED_STYLE );
 	}
 
 	/**

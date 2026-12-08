@@ -27,7 +27,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * The topic's introduction isn't on the screen: no page shows it (types.ts). Nor is
  * its order, which places it among the four, or its key and status, which no one
- * changes (Capabilities).
+ * changes (Capabilities): the Publish box says it's always published in place of
+ * WordPress's Status, Visibility and date settings (publish_box()).
  *
  * Its label is kept as Store keeps it, escaped and trimmed, whichever route saves it,
  * and is never left empty: one that would show nothing keeps the label the topic
@@ -72,6 +73,17 @@ final class Topic_Screen extends Edit_Screen {
 	private const STYLE = '#title{scroll-margin-top:3em}';
 
 	/**
+	 * Hides the Publish box's Status, Visibility and date settings, with the controls
+	 * inside them, which show without JavaScript too. None does anything for a topic: a
+	 * save keeps its status whatever it sends (Capabilities::keep_in_place()), which
+	 * rules out a draft, pending review and private; a topic's page shows no password
+	 * form; and its date shows nowhere, while a future one only renamed Update
+	 * "Schedule" (the Section 508 review, 8 December). publish_box() says it's always
+	 * published in their place, with WordPress's Status icon, which its class brings.
+	 */
+	public const FIXED_STYLE = '#submitdiv .misc-pub-post-status:not(.fh-publish-fixed),#submitdiv .misc-pub-visibility,#submitdiv .misc-pub-curtime{display:none}';
+
+	/**
 	 * The topics whose label this request kept, by ID, and why: "empty" or "invalid".
 	 *
 	 * @var array<int, string>
@@ -80,7 +92,8 @@ final class Topic_Screen extends Edit_Screen {
 
 	/**
 	 * Hooks the screen, the label's rule, the title box's words, the label's problem
-	 * under the title box, and the topics list without Quick Edit.
+	 * under the title box, the topics list without Quick Edit, and the Publish box's
+	 * notes.
 	 */
 	public static function hook(): void {
 		parent::hook();
@@ -93,6 +106,7 @@ final class Topic_Screen extends Edit_Screen {
 		add_filter( 'bulk_actions-edit-' . Post_Types::TOPIC, array( self::class, 'bulk_actions' ) );
 		add_filter( 'manage_' . Post_Types::TOPIC . '_posts_columns', array( self::class, 'columns' ) );
 		add_action( 'post_submitbox_minor_actions', array( self::class, 'preview_note' ) );
+		add_action( 'post_submitbox_misc_actions', array( self::class, 'publish_box' ) );
 	}
 
 	/**
@@ -130,6 +144,21 @@ final class Topic_Screen extends Edit_Screen {
 	}
 
 	/**
+	 * In the Publish box, in place of the Status, Visibility and date settings that
+	 * FIXED_STYLE hides: a topic is always published and public. WordPress offered a
+	 * draft, pending review, private and a password, and the save quietly kept the
+	 * topic published (reported by Eric, 8 December).
+	 *
+	 * @param \WP_Post $post The post being edited.
+	 */
+	public static function publish_box( \WP_Post $post ): void {
+		if ( Post_Types::TOPIC !== $post->post_type ) {
+			return;
+		}
+		echo '<div class="misc-pub-section misc-pub-post-status fh-publish-fixed">' . esc_html__( 'Status:', 'firehouse' ) . ' <strong>' . esc_html__( 'Published', 'firehouse' ) . '</strong><br>' . esc_html__( 'A topic area is always published and public: it can’t be a draft, pending review or private, or have a password.', 'firehouse' ) . '</div>';
+	}
+
+	/**
 	 * The topics list's bulk actions, without Edit, Quick Edit's panel for several.
 	 *
 	 * @param mixed $actions The bulk actions, by name.
@@ -161,7 +190,7 @@ final class Topic_Screen extends Edit_Screen {
 	 * The screen's own styles.
 	 */
 	protected static function own_style(): string {
-		return self::STYLE . Project_Rules::PREVIEW_STYLE;
+		return self::STYLE . Project_Rules::PREVIEW_STYLE . self::FIXED_STYLE;
 	}
 
 	/**
