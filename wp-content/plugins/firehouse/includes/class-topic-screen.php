@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The topic's introduction isn't on the screen: no page shows it (types.ts). Nor is
  * its order, which places it among the four, or its key and status, which no one
  * changes (Capabilities): the Publish box says it's always published in place of
- * WordPress's Status and Visibility settings (publish_box()).
+ * WordPress's Status, Visibility and date settings (publish_box()).
  *
  * Its label is kept as Store keeps it, escaped and trimmed, whichever route saves it,
  * and is never left empty: one that would show nothing keeps the label the topic
@@ -73,14 +73,15 @@ final class Topic_Screen extends Edit_Screen {
 	private const STYLE = '#title{scroll-margin-top:3em}';
 
 	/**
-	 * Hides the Publish box's Status and Visibility settings, with the controls inside
-	 * them, which show without JavaScript too. Neither does anything to a topic: a save
-	 * keeps its status whatever it sends (Capabilities::keep_in_place()), which rules
-	 * out a draft, pending review and private, and a topic's page shows no password
-	 * form. publish_box() says so in their place, with WordPress's Status icon, which
-	 * its class brings.
+	 * Hides the Publish box's Status, Visibility and date settings, with the controls
+	 * inside them, which show without JavaScript too. None does anything for a topic: a
+	 * save keeps its status whatever it sends (Capabilities::keep_in_place()), which
+	 * rules out a draft, pending review and private; a topic's page shows no password
+	 * form; and its date shows nowhere, while a future one only renamed Update
+	 * "Schedule" (the Section 508 review, 8 December). publish_box() says it's always
+	 * published in their place, with WordPress's Status icon, which its class brings.
 	 */
-	public const FIXED_STYLE = '#submitdiv .misc-pub-post-status:not(.fh-publish-fixed),#submitdiv .misc-pub-visibility{display:none}';
+	public const FIXED_STYLE = '#submitdiv .misc-pub-post-status:not(.fh-publish-fixed),#submitdiv .misc-pub-visibility,#submitdiv .misc-pub-curtime{display:none}';
 
 	/**
 	 * The topics whose label this request kept, by ID, and why: "empty" or "invalid".
@@ -143,7 +144,7 @@ final class Topic_Screen extends Edit_Screen {
 	}
 
 	/**
-	 * In the Publish box, in place of the Status and Visibility settings that
+	 * In the Publish box, in place of the Status, Visibility and date settings that
 	 * FIXED_STYLE hides: a topic is always published and public. WordPress offered a
 	 * draft, pending review, private and a password, and the save quietly kept the
 	 * topic published (reported by Eric, 8 December).
@@ -154,7 +155,7 @@ final class Topic_Screen extends Edit_Screen {
 		if ( Post_Types::TOPIC !== $post->post_type ) {
 			return;
 		}
-		echo '<div class="misc-pub-section misc-pub-post-status fh-publish-fixed">' . esc_html__( 'Status:', 'firehouse' ) . ' <strong>' . esc_html__( 'Published', 'firehouse' ) . '</strong><br>' . esc_html__( 'A topic area is always published and public, so it can’t be made a draft or pending, made private, or given a password.', 'firehouse' ) . '</div>';
+		echo '<div class="misc-pub-section misc-pub-post-status fh-publish-fixed">' . esc_html__( 'Status:', 'firehouse' ) . ' <strong>' . esc_html__( 'Published', 'firehouse' ) . '</strong><br>' . esc_html__( 'A topic area is always published and public: it can’t be a draft, pending review or private, or have a password.', 'firehouse' ) . '</div>';
 	}
 
 	/**

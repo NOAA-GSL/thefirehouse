@@ -1,7 +1,7 @@
 === The FireHouse ===
 Tags: research, social science, fire weather, wildfire, science communication
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
 Stable tag: 0.3.3
 License: Apache-2.0
@@ -339,10 +339,13 @@ terms and privacy policies are above.
 == Changelog ==
 
 = Unreleased =
-* A topic's Publish box no longer offers its Status and Visibility settings, and says
-  instead that the topic area is always published and public. A topic stays published
-  whatever a save sends, so choosing a draft, pending review or private changed
-  nothing, and a password hid nothing.
+* A topic's Publish box no longer offers its Status, Visibility and date settings, and
+  says instead that the topic area is always published and public. A topic stays
+  published whatever a save sends, so choosing a draft, pending review or private
+  changed nothing, a password hid nothing, and a future date only made the Update
+  button say Schedule.
+* Tested up to WordPress 7.2, which Plugin Check now asks for. The Publish box's
+  rows this release hides are the same there.
 
 = 0.3.3 =
 0.3.2, which passed GSL's security review, and the changes below. Its GitHub release

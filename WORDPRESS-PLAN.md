@@ -2156,10 +2156,11 @@ number of changes down: what isn't needed for it says *After launch*.
     the author, whose name and sign-in name oEmbed, the feeds and the users sitemap
     publish (the security re-check). So a draft's Preview is an autosave, which
     WordPress saves into the draft only for its author, and shows the fields as last
-    saved. On 8 December the Publish box stopped offering Status and Visibility, and
-    says the area is always published and public instead: a save keeps a topic's
-    status, so a draft Eric chose there was quietly put back, and a topic's page
-    shows no password form.*
+    saved. On 8 December the Publish box stopped offering Status, Visibility and the
+    date, and says the area is always published and public instead: a save keeps a
+    topic's status, so a draft Eric chose there was quietly put back, a topic's page
+    shows no password form, and a future date only made Update say Schedule (the
+    Section 508 review).*
   - *The landing and About pages' words: `Page_Words` (#53), the text fields (#54),
     then the team cards (15 November): a team card can be added, removed and moved,
     the focus following and screen readers told, with its portrait chosen from the

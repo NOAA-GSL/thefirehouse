@@ -6,7 +6,7 @@ How to change a topic area's short label, description and what it covers.
 
 ## The four topic areas
 
-Every need is grouped into one of four topic areas: Observations and Monitoring; Forecasts and Modeling; Warnings and Immediate Response; and Strategic Adaptation and Institutional Governance. There are always these four: they can't be added or removed, and their addresses don't change. The **Edit** button beside the Permalink changes nothing. They're always published, too: the Publish box says so, and an area can't be made a draft or private, or given a password.
+Every need is grouped into one of four topic areas: Observations and Monitoring; Forecasts and Modeling; Warnings and Immediate Response; and Strategic Adaptation and Institutional Governance. There are always these four: they can't be added or removed, and their addresses don't change. The **Edit** button beside the Permalink changes nothing. They're always published and public, too: the Publish box says so, and an area can't be a draft, pending review or private, or have a password.
 
 Go to **FireHouse → Topics** and choose an area's title to open it.
 

@@ -865,7 +865,7 @@ final class TopicScreenTest extends WordPressTestCase {
 	public function test_the_publish_box_says_a_topic_is_always_published(): void {
 		ob_start();
 		Topic_Screen::publish_box( $this->posts[40] );
-		$this->assertSame( '<div class="misc-pub-section misc-pub-post-status fh-publish-fixed">Status: <strong>Published</strong><br>A topic area is always published and public, so it can’t be made a draft or pending, made private, or given a password.</div>', ob_get_clean() );
+		$this->assertSame( '<div class="misc-pub-section misc-pub-post-status fh-publish-fixed">Status: <strong>Published</strong><br>A topic area is always published and public: it can’t be a draft, pending review or private, or have a password.</div>', ob_get_clean() );
 
 		ob_start();
 		Topic_Screen::publish_box( $this->posts[11] );
@@ -885,7 +885,7 @@ final class TopicScreenTest extends WordPressTestCase {
 		Project_Screen::load();
 		$this->assertCount( 1, $styles, 'The topic\'s screen only: post 40 is no project.' );
 		$this->assertStringEndsWith( Topic_Screen::FIXED_STYLE, $styles[0] );
-		$this->assertSame( '#submitdiv .misc-pub-post-status:not(.fh-publish-fixed),#submitdiv .misc-pub-visibility{display:none}', Topic_Screen::FIXED_STYLE );
+		$this->assertSame( '#submitdiv .misc-pub-post-status:not(.fh-publish-fixed),#submitdiv .misc-pub-visibility,#submitdiv .misc-pub-curtime{display:none}', Topic_Screen::FIXED_STYLE );
 	}
 
 	/**
