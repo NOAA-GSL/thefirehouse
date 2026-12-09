@@ -426,8 +426,8 @@ overrides are isolated so a re-sync doesn't lose them.
         Site Health's Outside services check names aiplatform.us.rep.googleapis.com;
         a key in the wrong shape counts as none, with no message. The first real key
         didn't fit the plugin's first shape for one (30 to 100 letters, digits, `-` and
-        `_`): a key bound to a service account starts `AQ.` (9 December), so the shape
-        is now 30 to 200 letters, digits, `.`, `-` and `_`. Check that the key works on
+        `_`): GSL's key, bound to a service account, starts `AQ.` (Eric, 9 December), so
+        the shape is now 30 to 200 letters, digits, `.`, `-` and `_` (#92). Check that the key works on
         the US multi-region endpoint before the version goes to the security review: no
         Google page says so.
       - **The server:** aiplatform.us.rep.googleapis.com reachable from it, and

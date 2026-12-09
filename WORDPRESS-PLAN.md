@@ -764,7 +764,10 @@ AI notes below record the
 trial.* *Changed (9 December): the first real key, bound to a service account, started
 `AQ.` and has a dot, and FireHouse → Settings refused it (reported by Eric). The key may
 now be 30 to 200 letters, digits, dots, hyphens and underscores, not 30 to 100 without
-dots.*
+dots. Only an administrator can cause two things this lets through (#92's review): a
+Google access token (`ya29.` and the rest) or the plugin's own sealed value pasted as the
+key is saved, and every run then says Google refused the key; and going back to 0.3.3
+leaves a saved `AQ.` key unused, with Settings saying the site has no key.*
 
 - **The key** is a Cloudflare account ID and a token made from Cloudflare's "Workers
   AI" template, and the plugin sends them only to api.cloudflare.com. It was two
@@ -2443,9 +2446,9 @@ Stephanie and Emily clear it). Its
 Stephanie and Emily's comparison with NotebookLM, which waits for them to clear the
 prompt change in #75, so that both run the same prompt (NotebookLM wasn't run in the
 16 November model runs); and a key, which a site gets only once NOAA approves the
-service (open question 7). Before production, the first real Google key is checked
-against the plugin's shape for one, and on the US multi-region endpoint (README,
-Before this goes public). Most models' replies don't give the
+service (open question 7). Before production, the first real Google key is checked on
+the US multi-region endpoint (README, Before this goes public); its shape was checked,
+and widened, on 9 December (#92). Most models' replies don't give the
 entries behind each need, so the reviewer reads the projects a need names instead; the
 guide says so. Analyze results' part of the synthesis screen and the prompt on
 Settings, whose pull requests went to the AI service's reviewers, had the Section 508

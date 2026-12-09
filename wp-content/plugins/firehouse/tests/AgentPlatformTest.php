@@ -141,10 +141,10 @@ final class AgentPlatformTest extends WordPressTestCase {
 			$this->assertFalse( Agent_Platform::project_shaped( $project ), var_export( $project, true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- The failing value, in the message.
 		}
 		// A key bound to a service account has a dot ("AQ." and the rest).
-		foreach ( array( self::API_KEY, 'fake.key-with-a-dot_0123456789abcdefghij', str_repeat( 'a', 200 ) ) as $key ) {
+		foreach ( array( self::API_KEY, 'fake.key-with-a-dot_0123456789abcdefghij', str_repeat( 'a', 30 ), str_repeat( 'a', 200 ) ) as $key ) {
 			$this->assertTrue( Agent_Platform::key_shaped( $key ), $key );
 		}
-		foreach ( array( 'fake-short', self::API_KEY . ' ', self::API_KEY . "\n", self::API_KEY . "\r\nX: y", '{"type": "service_account"}', 'fake-key/with+other:characters_0123456789', str_repeat( 'a', 201 ), null ) as $key ) {
+		foreach ( array( 'fake-short', str_repeat( 'a', 29 ), self::API_KEY . ' ', self::API_KEY . "\n", self::API_KEY . "\r\nX: y", '{"type": "service_account"}', 'fake-key/with+other:characters_0123456789', str_repeat( 'a', 201 ), null ) as $key ) {
 			$this->assertFalse( Agent_Platform::key_shaped( $key ), var_export( $key, true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- The failing value, in the message.
 		}
 	}
@@ -162,6 +162,25 @@ final class AgentPlatformTest extends WordPressTestCase {
 		foreach ( array( '@cf/thinkingmachines/inkling-2-small', 'gemini-1.0-pro', 'gemini-2.5-pro/../../x', 'publishers/anthropic/models/claude', '', null, 42 ) as $model ) {
 			$this->assertFalse( Agent_Platform::offered( $model ), var_export( $model, true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- The failing value, in the message.
 		}
+	}
+
+	/**
+	 * A key bound to a service account, with a dot ("AQ." and the rest), set in
+	 * wp-config.php counts as a key and goes in the header as typed (#92): before, it
+	 * counted as none, with no message.
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_a_key_with_a_dot_is_sent_as_typed(): void {
+		$dotted = 'fake.key-with-a-dot_0123456789abcdefghij';
+		self::key( self::PROJECT_ID, $dotted );
+		$this->answer( 200, self::reply( array( array( 'text' => 'OK' ) ) ) );
+
+		$this->assertTrue( Agent_Platform::configured() );
+		$this->assertSame( 'OK', Agent_Platform::ask( Agent_Platform::DEFAULT_MODEL, array() )['text'] ?? null );
+		list( $url, $args ) = $this->requests[0];
+		$this->assertStringNotContainsString( $dotted, $url );
+		$this->assertSame( $dotted, $args['headers']['x-goog-api-key'] );
 	}
 
 	/**
