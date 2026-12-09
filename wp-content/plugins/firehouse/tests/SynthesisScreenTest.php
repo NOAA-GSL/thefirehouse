@@ -722,6 +722,28 @@ final class SynthesisScreenTest extends WordPressTestCase {
 	}
 
 	/**
+	 * With a key for the Gemini API, the screen offers the models it has, names it as
+	 * where the projects go, and keeps a draft Agent Platform made, under its model's name.
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_with_a_gemini_api_key_it_offers_its_models(): void {
+		define( Agent_Platform::SERVICE, Agent_Platform::GEMINI_API ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound -- The plugin's own constant, as wp-config.php sets it.
+		define( Agent_Platform::API_KEY, 'fake-test-key_0123456789abcdefghijklmn' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound -- The plugin's own constant, as wp-config.php sets it.
+		$this->options[ Analysis::OPTION ] = array(
+			'running' => null,
+			'results' => array( self::ARGON => self::draft() ),
+		);
+		$page                              = self::drawn();
+
+		$this->assertSame( 2, substr_count( $page, '<option ' ) );
+		$this->assertStringNotContainsString( '<option value="gemini-4-argon">', $page );
+		$this->assertStringContainsString( 'to the model you pick on Google’s Gemini API, with the prompt', $page );
+		$this->assertStringContainsString( '<button>Check Gemini 4 Argon’s draft</button>', $page, 'A draft made on Agent Platform is still there to check.' );
+		$this->assertSame( 'Pick a model from the list.', Analysis::start( self::ARGON ) );
+	}
+
+	/**
 	 * While a run goes, the screen says so in place of the form.
 	 */
 	#[RunInSeparateProcess]
@@ -876,6 +898,7 @@ final class SynthesisScreenTest extends WordPressTestCase {
 		$kept = $this->options[ Analysis::OPTION ];
 		$this->assertNull( $kept['running'] );
 		$this->assertSame( 'done', $kept['results'][ Agent_Platform::DEFAULT_MODEL ]['state'] );
+		$this->assertSame( Agent_Platform::AGENT_PLATFORM, $kept['results'][ Agent_Platform::DEFAULT_MODEL ]['service'], 'Where it came from, for Made with.' );
 		$this->assertSame( self::synthesis(), $kept['results'][ Agent_Platform::DEFAULT_MODEL ]['json'] );
 		$this->assertSame( 1, $kept['results'][ Agent_Platform::DEFAULT_MODEL ]['projects'] );
 	}
@@ -1026,6 +1049,57 @@ final class SynthesisScreenTest extends WordPressTestCase {
 	}
 
 	/**
+	 * A draft made on the Gemini API offers that service for Made with, whatever the
+	 * site's key is for now.
+	 */
+	public function test_a_gemini_api_draft_says_so_in_made_with(): void {
+		$this->options[ Analysis::OPTION ] = array(
+			'running' => null,
+			'results' => array( Agent_Platform::DEFAULT_MODEL => array( 'service' => Agent_Platform::GEMINI_API ) + self::draft() ),
+		);
+		self::send(
+			array(
+				'firehouse_step'           => 'take',
+				'firehouse_analysis_model' => Agent_Platform::DEFAULT_MODEL,
+			)
+		);
+
+		$this->assertStringContainsString( 'name="firehouse_model" class="regular-text" value="Gemini 3.8 Flash, on Google’s Gemini API"', self::drawn() );
+	}
+
+	/**
+	 * A Gemini API draft that a newer run of the same model replaced while it was checked
+	 * keeps its service in Made with, as the check forms carry it; a service the plugin
+	 * doesn't name counts as Agent Platform, as for a draft that kept none.
+	 */
+	public function test_a_replaced_gemini_api_draft_keeps_its_service(): void {
+		$this->options[ Analysis::OPTION ] = array(
+			'running' => null,
+			'results' => array( Agent_Platform::DEFAULT_MODEL => array( 'service' => Agent_Platform::GEMINI_API ) + self::draft() ),
+		);
+		self::send(
+			array(
+				'firehouse_step'           => 'take',
+				'firehouse_analysis_model' => Agent_Platform::DEFAULT_MODEL,
+			)
+		);
+		$this->assertSame( 2, substr_count( self::drawn(), '<input type="hidden" name="firehouse_draft_service" value="gemini-api" />' ), 'In the review form and the paste form.' );
+
+		$this->options[ Analysis::OPTION ]['results'][ Agent_Platform::DEFAULT_MODEL ]['started'] = 1700000999;
+		$check = array(
+			'firehouse_step'          => 'check',
+			'firehouse_synthesis'     => self::synthesis( 'R_smoke' ),
+			'firehouse_draft'         => Agent_Platform::DEFAULT_MODEL,
+			'firehouse_draft_started' => '1700000000',
+		);
+		self::send( $check + array( 'firehouse_draft_service' => Agent_Platform::GEMINI_API ) );
+		$this->assertStringContainsString( 'name="firehouse_model" class="regular-text" value="Gemini 3.8 Flash, on Google’s Gemini API"', self::drawn() );
+
+		self::send( $check + array( 'firehouse_draft_service' => 'elsewhere' ) );
+		$this->assertStringContainsString( 'name="firehouse_model" class="regular-text" value="Gemini 3.8 Flash, on Google’s Agent Platform"', self::drawn() );
+	}
+
+	/**
 	 * Checking a model's draft puts its JSON through the check, offers the model for
 	 * Made with, and keeps the model's whole reply in view beside the needs; a check
 	 * after editing the JSON, or a Mark reviewed sent back to fix a field, keeps both.
@@ -1035,7 +1109,7 @@ final class SynthesisScreenTest extends WordPressTestCase {
 			'running' => null,
 			'results' => array( self::ARGON => self::draft() ),
 		);
-		$fields                            = '<input type="hidden" name="firehouse_draft" value="gemini-4-argon" /><input type="hidden" name="firehouse_draft_started" value="1700000000" />';
+		$fields                            = '<input type="hidden" name="firehouse_draft" value="gemini-4-argon" /><input type="hidden" name="firehouse_draft_started" value="1700000000" /><input type="hidden" name="firehouse_draft_service" value="agent-platform" />';
 		$draft                             = array(
 			'firehouse_draft'         => self::ARGON,
 			'firehouse_draft_started' => '1700000000',

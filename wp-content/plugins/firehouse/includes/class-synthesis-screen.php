@@ -39,10 +39,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * synthesis comes after launch. Anyone who may publish a topic may use the screen.
  *
  * When the site has a Google API key (Agent_Platform), **Analyze results** has a model the
- * editor picks draft the synthesis in the background (Analysis), and the screen keeps
- * each model's latest draft to compare. Checking one puts its JSON through step 2, as a
- * paste is, with the model offered for Made with (nothing, for a model no longer
- * offered), the model's whole reply under the needs, a note when the site shows a
+ * editor picks, from those on the key's service, draft the synthesis in the background
+ * (Analysis), and the screen keeps each model's latest draft to compare, whichever
+ * service made it. Checking one puts its JSON through step 2, as a paste is, with the
+ * model and its service offered for Made with (nothing, for a model no longer offered), the model's whole reply under the needs, a note when the site shows a
  * different number of projects from the number the model read, and which draft it is
  * carried through every check after the JSON is edited.
  */
@@ -198,13 +198,13 @@ final class Synthesis_Screen {
 			check_admin_referer( 'firehouse_synthesis_check' );
 			// The JSON as pasted: it's parsed, and shown again only through esc_textarea().
 			$pasted      = isset( $_POST['firehouse_synthesis'] ) && is_string( $_POST['firehouse_synthesis'] ) ? wp_unslash( $_POST['firehouse_synthesis'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Parsed as JSON and checked by Synthesis; never printed raw.
-			self::$state = self::from_draft( self::check( $pasted ), $field( 'firehouse_draft' ), (int) $field( 'firehouse_draft_started' ) );
+			self::$state = self::from_draft( self::check( $pasted ), $field( 'firehouse_draft' ), (int) $field( 'firehouse_draft_started' ), $field( 'firehouse_draft_service' ) );
 		} elseif ( 'publish' === $step ) {
 			check_admin_referer( 'firehouse_synthesis_publish' );
 			self::$state = self::publish( $field( 'firehouse_token' ), $field( 'firehouse_reviewer' ), $field( 'firehouse_model' ) );
 			if ( 'checked' === self::$state['step'] ) {
 				// Sent back to fix a field: Made with stays as typed.
-				self::$state = self::from_draft( self::$state, $field( 'firehouse_draft' ), (int) $field( 'firehouse_draft_started' ) );
+				self::$state = self::from_draft( self::$state, $field( 'firehouse_draft' ), (int) $field( 'firehouse_draft_started' ), $field( 'firehouse_draft_service' ) );
 			}
 		} elseif ( 'analyze' === $step ) {
 			check_admin_referer( 'firehouse_synthesis_analyze' );
@@ -258,9 +258,11 @@ final class Synthesis_Screen {
 	 * @param array<string, mixed> $state   The check.
 	 * @param string               $model   The draft's model, or "" for a paste.
 	 * @param int                  $started When the draft was started.
+	 * @param string               $service The service the form says it came from, if the
+	 *                                      site no longer keeps the draft to say.
 	 * @return array<string, mixed>
 	 */
-	private static function from_draft( array $state, string $model, int $started ): array {
+	private static function from_draft( array $state, string $model, int $started, string $service = '' ): array {
 		if ( '' === $model ) {
 			return $state;
 		}
@@ -274,11 +276,18 @@ final class Synthesis_Screen {
 		// The topic pages will say how many projects the site shows when it's marked
 		// reviewed, so a draft that read fewer, or more, says so, on every check of it.
 		$result = Analysis::state()['results'][ $model ] ?? null;
-		if ( is_array( $result ) && ( $result['started'] ?? null ) === $started && isset( $result['projects'] ) && Store::public_project_count() !== (int) $result['projects'] ) {
+		$same   = is_array( $result ) && ( $result['started'] ?? null ) === $started;
+		if ( $same && isset( $result['projects'] ) && Store::public_project_count() !== (int) $result['projects'] ) {
 			$state['read'] = (int) $result['projects'];
 		}
-		/* translators: %s: a model, as "Gemini 3.8 Flash". */
-		return $state + array( 'model' => sprintf( __( '%s, on Google’s Agent Platform', 'firehouse' ), Agent_Platform::label( $model ) ) );
+		// The service the draft came from: as the site keeps it while the draft is still
+		// that model's latest, or else as the check forms carried it; Agent Platform for
+		// one made before the Gemini API was offered, which kept none.
+		$kept                      = $same ? ( $result['service'] ?? null ) : $service;
+		$service                   = Agent_Platform::service_named( $kept ) ? $kept : Agent_Platform::AGENT_PLATFORM;
+		$state['draft']['service'] = $service;
+		/* translators: 1: a model, as "Gemini 3.8 Flash"; 2: the service, as "Google’s Agent Platform". */
+		return $state + array( 'model' => sprintf( __( '%1$s, on %2$s', 'firehouse' ), Agent_Platform::label( $model ), Agent_Platform::name( $service ) ) );
 	}
 
 	/**
@@ -641,9 +650,10 @@ final class Synthesis_Screen {
 		echo '<div id="firehouse-analyze"><h2>' . esc_html__( 'Analyze results', 'firehouse' ) . '</h2>';
 		echo '<p id="firehouse-analyze-description">' . esc_html(
 			sprintf(
-				/* translators: %d: how many projects the site shows. */
-				_n( 'Sends the %d published project, word for word, and the four topic areas to the model you pick on Google’s Agent Platform, with the prompt on FireHouse → Settings. The model drafts a synthesis in the background, which takes a few minutes. Each model’s latest draft is kept below, so you can compare them; check one to review it.', 'Sends the %d published projects, word for word, and the four topic areas to the model you pick on Google’s Agent Platform, with the prompt on FireHouse → Settings. The model drafts a synthesis in the background, which takes a few minutes. Each model’s latest draft is kept below, so you can compare them; check one to review it.', $count, 'firehouse' ),
-				$count
+				/* translators: 1: how many projects the site shows; 2: the service, as "Google’s Agent Platform". */
+				_n( 'Sends the %1$d published project, word for word, and the four topic areas to the model you pick on %2$s, with the prompt on FireHouse → Settings. The model drafts a synthesis in the background, which takes a few minutes. Each model’s latest draft is kept below, so you can compare them; check one to review it.', 'Sends the %1$d published projects, word for word, and the four topic areas to the model you pick on %2$s, with the prompt on FireHouse → Settings. The model drafts a synthesis in the background, which takes a few minutes. Each model’s latest draft is kept below, so you can compare them; check one to review it.', $count, 'firehouse' ),
+				$count,
+				Agent_Platform::name( (string) Agent_Platform::service() )
 			)
 		) . '</p>';
 
@@ -665,7 +675,7 @@ final class Synthesis_Screen {
 				<p>
 					<label for="firehouse-analysis-model"><?php esc_html_e( 'Model', 'firehouse' ); ?></label><br />
 					<select id="firehouse-analysis-model" name="firehouse_analysis_model" aria-describedby="firehouse-analyze-description">
-						<?php foreach ( Agent_Platform::MODELS as $model => $about ) : ?>
+						<?php foreach ( Agent_Platform::models() as $model => $about ) : ?>
 							<option value="<?php echo esc_attr( $model ); ?>"<?php selected( $model, Agent_Platform::DEFAULT_MODEL ); ?>><?php echo esc_html( $about['label'] ); ?></option>
 						<?php endforeach; ?>
 					</select>
@@ -905,6 +915,9 @@ final class Synthesis_Screen {
 			esc_attr( $draft['model'] ),
 			(int) $draft['started']
 		);
+		if ( isset( $draft['service'] ) ) {
+			printf( '<input type="hidden" name="firehouse_draft_service" value="%s" />', esc_attr( $draft['service'] ) );
+		}
 	}
 
 	/**

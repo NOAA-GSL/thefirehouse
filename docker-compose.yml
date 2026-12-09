@@ -25,6 +25,7 @@ x-wordpress-env: &wordpress-env
   # Analyze results' Google API key, from .env, which git ignores (README.md, The
   # WordPress plugin: "Analyze results needs a Google API key"). Left unset, the
   # plugin offers only the paste, unless a key is saved on FireHouse → Settings.
+  FIREHOUSE_GOOGLE_SERVICE: ${FIREHOUSE_GOOGLE_SERVICE:-}
   FIREHOUSE_GOOGLE_PROJECT: ${FIREHOUSE_GOOGLE_PROJECT:-}
   FIREHOUSE_GOOGLE_API_KEY: ${FIREHOUSE_GOOGLE_API_KEY:-}
   WORDPRESS_CONFIG_EXTRA: |
@@ -34,6 +35,9 @@ x-wordpress-env: &wordpress-env
     @ini_set( 'display_errors', 1 );
     define( 'SCRIPT_DEBUG', true );
     if ( getenv( 'FIREHOUSE_GOOGLE_API_KEY' ) ) {
+      if ( getenv( 'FIREHOUSE_GOOGLE_SERVICE' ) ) {
+        define( 'FIREHOUSE_GOOGLE_SERVICE', getenv( 'FIREHOUSE_GOOGLE_SERVICE' ) );
+      }
       define( 'FIREHOUSE_GOOGLE_PROJECT', getenv( 'FIREHOUSE_GOOGLE_PROJECT' ) );
       define( 'FIREHOUSE_GOOGLE_API_KEY', getenv( 'FIREHOUSE_GOOGLE_API_KEY' ) );
     }

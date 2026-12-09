@@ -17,8 +17,8 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 /**
- * The client asks only Agent Platform's US multi-region host, with the key from
- * wp-config.php's constants here (AgentPlatformKeyTest has the one saved on FireHouse →
+ * The client asks only Agent Platform's US multi-region host, or the Gemini API's where
+ * the key is for that, with the key from wp-config.php's constants here (AgentPlatformKeyTest has the one saved on FireHouse →
  * Settings, which comes first), one of a fixed list of Google's models; it reads the
  * reply's text without the model's thoughts, and never says the key back. A test that
  * sets the constants runs in its own process, since a constant can't be taken away
@@ -107,6 +107,17 @@ final class AgentPlatformTest extends WordPressTestCase {
 	}
 
 	/**
+	 * Sets a key for the Gemini API, as wp-config.php would: the service and the API key,
+	 * with no project ID.
+	 *
+	 * @param string $key The API key.
+	 */
+	private static function gemini( string $key = self::API_KEY ): void {
+		define( Agent_Platform::SERVICE, Agent_Platform::GEMINI_API ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound -- The plugin's own constant, as wp-config.php sets it.
+		define( Agent_Platform::API_KEY, $key ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound -- The plugin's own constant, as wp-config.php sets it.
+	}
+
+	/**
 	 * Without the key, nothing is offered and nothing is asked.
 	 */
 	public function test_without_the_key_nothing_is_asked(): void {
@@ -184,6 +195,163 @@ final class AgentPlatformTest extends WordPressTestCase {
 	}
 
 	/**
+	 * A key for the Gemini API needs no project ID: a request goes to its one host, for
+	 * the model, with the API key in its header and never in the address, and the same
+	 * body as Agent Platform's (9 December).
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_the_gemini_api_takes_a_key_without_a_project(): void {
+		self::gemini();
+		$this->answer( 200, self::reply( array( array( 'text' => 'OK' ) ) ) );
+		$messages = array(
+			array(
+				'role'    => 'system',
+				'content' => 'The rules',
+			),
+			array(
+				'role'    => 'user',
+				'content' => 'Hello',
+			),
+		);
+
+		$this->assertTrue( Agent_Platform::configured() );
+		$this->assertSame( Agent_Platform::GEMINI_API, Agent_Platform::service() );
+		$this->assertSame( Agent_Platform::FROM_CONFIG, Agent_Platform::source() );
+		$this->assertSame( 'OK', Agent_Platform::ask( Agent_Platform::DEFAULT_MODEL, $messages )['text'] ?? null );
+		list( $url, $args ) = $this->requests[0];
+		$this->assertSame( 'https://generativelanguage.googleapis.com/v1beta/models/' . Agent_Platform::DEFAULT_MODEL . ':generateContent', $url );
+		$this->assertStringNotContainsString( self::API_KEY, $url );
+		$this->assertSame( self::API_KEY, $args['headers']['x-goog-api-key'] );
+		$this->assertArrayNotHasKey( 'Authorization', $args['headers'] );
+		$this->assertSame( 0, $args['redirection'] );
+		$this->assertSame( Agent_Platform::request( Agent_Platform::DEFAULT_MODEL, $messages ), json_decode( $args['body'], true ) );
+	}
+
+	/**
+	 * With the Gemini API named, a project ID wp-config.php also sets goes unused.
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_the_gemini_api_leaves_wp_configs_project_unused(): void {
+		self::key();
+		define( Agent_Platform::SERVICE, Agent_Platform::GEMINI_API ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound -- The plugin's own constant, as wp-config.php sets it.
+		$this->answer( 200, self::reply( array( array( 'text' => 'OK' ) ) ) );
+
+		$this->assertSame( 'OK', Agent_Platform::ask( Agent_Platform::DEFAULT_MODEL, array() )['text'] ?? null );
+		$this->assertSame( 'https://generativelanguage.googleapis.com/v1beta/models/' . Agent_Platform::DEFAULT_MODEL . ':generateContent', $this->requests[0][0] );
+	}
+
+	/**
+	 * The Gemini API offers the two Flash models, not 4 Argon, which it sends to 4 Carbon
+	 * from 15 December: it's never asked for there.
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_4_argon_isnt_asked_on_the_gemini_api(): void {
+		self::gemini();
+		Functions\expect( 'wp_safe_remote_post' )->never();
+
+		$this->assertSame( array( 'gemini-3.8-flash', 'gemini-3.5-flash-lite' ), array_keys( Agent_Platform::models() ) );
+		$this->assertTrue( Agent_Platform::available( Agent_Platform::DEFAULT_MODEL ) );
+		$this->assertFalse( Agent_Platform::available( 'gemini-4-argon' ) );
+		$this->assertTrue( Agent_Platform::offered( 'gemini-4-argon' ), 'Still known, so a draft it made on Agent Platform is kept.' );
+		$this->assertSame( array( 'problem' => 'That model isn’t one the screen offers.' ), Agent_Platform::ask( 'gemini-4-argon', array() ) );
+	}
+
+	/**
+	 * A site that names a service FireHouse doesn't offer has no key, rather than send the
+	 * projects somewhere no one chose; Agent Platform still needs its project ID.
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_a_service_not_offered_counts_as_none(): void {
+		define( Agent_Platform::SERVICE, 'vertex-ai' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound -- The plugin's own constant, as wp-config.php sets it.
+		self::key();
+
+		$this->assertFalse( Agent_Platform::configured() );
+		$this->assertNull( Agent_Platform::service() );
+		$this->assertSame( array(), Agent_Platform::models() );
+		$this->assertFalse( Agent_Platform::available( Agent_Platform::DEFAULT_MODEL ) );
+	}
+
+	/**
+	 * Agent Platform, named or not, needs its project ID.
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_agent_platform_needs_its_project(): void {
+		define( Agent_Platform::SERVICE, Agent_Platform::AGENT_PLATFORM ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound -- The plugin's own constant, as wp-config.php sets it.
+		define( Agent_Platform::API_KEY, self::API_KEY ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound -- The plugin's own constant, as wp-config.php sets it.
+
+		$this->assertFalse( Agent_Platform::configured() );
+	}
+
+	/**
+	 * A key restricted to the other service's API says so, and what to do, on either
+	 * service; the Gemini API's other refusals name it, and say nothing of a project.
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_a_key_for_the_other_api_says_so(): void {
+		self::gemini();
+		$blocked = array(
+			'error' => array(
+				'code'    => 403,
+				'message' => 'Requests to this API generativelanguage.googleapis.com method google.ai.generativelanguage.v1beta.GenerativeService.GenerateContent are blocked.',
+				'status'  => 'PERMISSION_DENIED',
+				'details' => array(
+					array(
+						'@type'  => 'type.googleapis.com/google.rpc.ErrorInfo',
+						'reason' => 'API_KEY_SERVICE_BLOCKED',
+						'domain' => 'googleapis.com',
+					),
+				),
+			),
+		);
+		$this->answer( 403, $blocked );
+		$problem = Agent_Platform::ask( Agent_Platform::DEFAULT_MODEL, array() )['problem'] ?? '';
+		$this->assertStringStartsWith( 'Google refused the key for Google’s Gemini API: the key is restricted to another Google API. Tell an administrator: have the key’s restriction changed to this service, or, if NOAA has approved the other service for this site, pick it on FireHouse → Settings.', $problem );
+		$this->assertStringEndsWith( '(HTTP 403: Requests to this API generativelanguage.googleapis.com method google.ai.generativelanguage.v1beta.GenerativeService.GenerateContent are blocked.)', $problem );
+
+		$this->answer( 400, array( 'error' => array( 'message' => 'API key not valid. Please pass a valid API key.' ) ) );
+		$this->assertSame( array( 'problem' => 'Google’s Gemini API refused the request (400): API key not valid. Please pass a valid API key.' ), Agent_Platform::ask( Agent_Platform::DEFAULT_MODEL, array() ) );
+
+		$this->answer( 403, array( 'error' => array( 'message' => 'Permission denied.' ) ) );
+		$problem = Agent_Platform::ask( Agent_Platform::DEFAULT_MODEL, array() )['problem'] ?? '';
+		$this->assertStringContainsString( 'restricted to other APIs than the Gemini API', $problem );
+		$this->assertStringNotContainsString( 'project', $problem );
+
+		$this->answer( 503, array() );
+		$this->assertSame( array( 'problem' => 'Google’s Gemini API had a problem of its own. Try again in a while, or try another model. (HTTP 503: no reason given)' ), Agent_Platform::ask( Agent_Platform::DEFAULT_MODEL, array() ) );
+	}
+
+	/**
+	 * Agent Platform's refusal of a key restricted to another API, in the shape Google
+	 * gives it, says the key is for another Google API.
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_agent_platform_says_when_the_key_is_for_another_api(): void {
+		self::key();
+		$this->answer(
+			403,
+			array(
+				'error' => array(
+					'code'    => 403,
+					'message' => 'Requests to this API aiplatform.googleapis.com method google.cloud.aiplatform.v1.PredictionService.GenerateContent are blocked.',
+					'details' => array(
+						array( 'reason' => 'API_KEY_SERVICE_BLOCKED' ),
+						'not a detail',
+					),
+				),
+			)
+		);
+
+		$this->assertStringStartsWith( 'Google refused the key for Google’s Agent Platform: the key is restricted to another Google API.', Agent_Platform::ask( Agent_Platform::DEFAULT_MODEL, array() )['problem'] ?? '' );
+	}
+
+	/**
 	 * A request goes to Agent Platform's US multi-region host, for the project and the model,
 	 * with the API key in its header and never in the address, the system message as its
 	 * instruction, and no redirect followed; the reply's text comes back.
@@ -207,6 +375,8 @@ final class AgentPlatformTest extends WordPressTestCase {
 		$reply = Agent_Platform::ask( Agent_Platform::DEFAULT_MODEL, $messages );
 
 		$this->assertSame( Agent_Platform::FROM_CONFIG, Agent_Platform::source() );
+		$this->assertSame( Agent_Platform::AGENT_PLATFORM, Agent_Platform::service(), 'A site that names no service uses Agent Platform, as before.' );
+		$this->assertSame( array_keys( Agent_Platform::MODELS ), array_keys( Agent_Platform::models() ), 'All three models.' );
 		$this->assertSame(
 			array(
 				'text' => '[ { "topic": "observe" } ]',

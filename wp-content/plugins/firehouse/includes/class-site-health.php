@@ -18,9 +18,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  * (`view_site_health_checks`, an administrator's), on each site the plugin runs on:
  *
  * - **Outside services:** whether the server reaches doi.org, api.crossref.org and
- *   data.crosscite.org, which the survey form's DOI lookups use, and Agent Platform's
- *   US multi-region host while the site has a Google API key. One HEAD request to each host's
- *   front page, with nothing about the site or anyone in it; any answer counts.
+ *   data.crosscite.org, which the survey form's DOI lookups use, and, while the site
+ *   has a Google API key, the host of the service it's for: Agent Platform's US
+ *   multi-region host or the Gemini API's. One HEAD request to each host's front page,
+ *   with nothing about the site or anyone in it; any answer counts.
  * - **Search engines:** a site that isn't production (`wp_get_environment_type()`)
  *   discourages search engines, so WordPress marks its pages noindex, and production
  *   doesn't.
@@ -108,9 +109,10 @@ final class Site_Health {
 	 * @return array<string, mixed> The result, as Site Health takes it.
 	 */
 	public static function outbound(): array {
-		$hosts = Survey\Doi_Lookup::HOSTS;
-		if ( Agent_Platform::configured() ) {
-			$hosts[] = Agent_Platform::HOST;
+		$hosts   = Survey\Doi_Lookup::HOSTS;
+		$service = Agent_Platform::service();
+		if ( null !== $service ) {
+			$hosts[] = Agent_Platform::host( $service );
 		}
 		$failed = array();
 		foreach ( $hosts as $host ) {
@@ -128,9 +130,9 @@ final class Site_Health {
 		}
 
 		$uses = '<p>' . esc_html__( 'The survey form looks up the title of each paper a submission gives by its DOI, through doi.org, api.crossref.org and data.crosscite.org.', 'firehouse' );
-		if ( Agent_Platform::configured() ) {
-			/* translators: %s: a host, as aiplatform.us.rep.googleapis.com. */
-			$uses .= ' ' . esc_html( sprintf( __( 'Analyze results, on FireHouse → Synthesis, asks a Gemini model on %s, Google’s Agent Platform.', 'firehouse' ), Agent_Platform::HOST ) );
+		if ( null !== $service ) {
+			/* translators: 1: a host, as aiplatform.us.rep.googleapis.com; 2: the service, as "Google’s Agent Platform". */
+			$uses .= ' ' . esc_html( sprintf( __( 'Analyze results, on FireHouse → Synthesis, asks a Gemini model on %1$s, %2$s.', 'firehouse' ), Agent_Platform::host( $service ), Agent_Platform::name( $service ) ) );
 		}
 		$uses .= ' ' . esc_html__( 'This check asked each for its front page, sending nothing else.', 'firehouse' ) . '</p>';
 
@@ -144,7 +146,12 @@ final class Site_Health {
 			$list .= '<li>' . esc_html( $item ) . '</li>';
 		}
 		$list .= '</ul>';
-		$fails = '<p>' . esc_html__( 'Without doi.org and the services it sends lookups on to, a submission’s papers keep only their DOI. Without Google’s Agent Platform, Analyze results can’t run. Ask whoever runs the server to let it reach them over HTTPS.', 'firehouse' ) . '</p>';
+		$fails = '<p>' . esc_html(
+			null === $service
+				? __( 'Without doi.org and the services it sends lookups on to, a submission’s papers keep only their DOI. Ask whoever runs the server to let it reach them over HTTPS.', 'firehouse' )
+				/* translators: %s: the service, as "Google’s Agent Platform". */
+				: sprintf( __( 'Without doi.org and the services it sends lookups on to, a submission’s papers keep only their DOI. Without %s, Analyze results can’t run. Ask whoever runs the server to let it reach them over HTTPS.', 'firehouse' ), Agent_Platform::name( $service ) )
+		) . '</p>';
 		return self::result( 'firehouse_outbound', 'recommended', __( 'FireHouse can’t reach some of the outside services it uses', 'firehouse' ), $uses . '<p>' . esc_html__( 'The server couldn’t reach:', 'firehouse' ) . '</p>' . $list . $fails );
 	}
 
@@ -155,7 +162,7 @@ final class Site_Health {
 	 * @return array<string, mixed> The result, as Site Health takes it.
 	 */
 	public static function ai_key(): array {
-		$about = '<p>' . esc_html( Agent_Platform_Key::status() ) . '</p><p>' . esc_html__( 'An administrator saves the key under FireHouse → Settings, in its Google API key section. A key in wp-config.php, as FIREHOUSE_GOOGLE_PROJECT and FIREHOUSE_GOOGLE_API_KEY, is used only while none is saved there.', 'firehouse' ) . '</p>';
+		$about = '<p>' . esc_html( Agent_Platform_Key::status() ) . '</p><p>' . esc_html__( 'An administrator saves the key under FireHouse → Settings, in its Google API key section. A key in wp-config.php, as FIREHOUSE_GOOGLE_API_KEY with FIREHOUSE_GOOGLE_PROJECT for Agent Platform, or FIREHOUSE_GOOGLE_SERVICE set to gemini-api for the Gemini API, is used only while none is saved there.', 'firehouse' ) . '</p>';
 		if ( Agent_Platform_Key::unreadable() ) {
 			return self::result( 'firehouse_ai_key', 'recommended', __( 'FireHouse’s saved Google API key can’t be read', 'firehouse' ), $about );
 		}

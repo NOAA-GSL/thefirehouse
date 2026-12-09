@@ -422,15 +422,28 @@ overrides are isolated so a re-sync doesn't lose them.
         `http_api_debug`), as it can any request's headers, and any code running on the
         site can open the sealed copy, as it can read a constant, so the service
         account's narrow role and a project that holds nothing else are what limit the
-        harm: GSL's security review should know. Once the key is taken,
-        Site Health's Outside services check names aiplatform.us.rep.googleapis.com;
+        harm (for a Gemini API key, which can use everything that API offers in its
+        project, a project that holds nothing else and a budget cap): GSL's security
+        review should know. Once the key is taken,
+        Site Health's Outside services check names the service's host;
         a key in the wrong shape counts as none, with no message. The first real key
         didn't fit the plugin's first shape for one (30 to 100 letters, digits, `-` and
         `_`): GSL's key, bound to a service account, starts `AQ.` (Eric, 9 December), so
         the shape is now 30 to 200 letters, digits, `.`, `-` and `_` (#92). Check that the key works on
         the US multi-region endpoint before the version goes to the security review: no
         Google page says so.
-      - **The server:** aiplatform.us.rep.googleapis.com reachable from it, and
+      - **Or the Gemini API** (Eric, 9 December): the API key restricted to the Gemini API
+        (`generativelanguage.googleapis.com`), with no project ID; FireHouse → Settings
+        picks the service, or `wp-config.php` sets `FIREHOUSE_GOOGLE_SERVICE` to
+        `gemini-api`. A real request with an `AQ.` key restricted to it, sent as the
+        plugin sends one, was answered (Eric, 9 December). Its project must have billing
+        on: without it Google uses what's sent to improve its products, and the survey
+        form promises submitters their answers won't train a model. Google may store or
+        cache what's sent in any country, and doesn't list the Gemini API as FedRAMP
+        authorized. NOAA's approval and GSL's security review should know which service
+        the site uses.
+      - **The server:** aiplatform.us.rep.googleapis.com, or
+        generativelanguage.googleapis.com for the Gemini API, reachable from it, and
         WP-Cron running often enough that a run starts within half an hour (a run that
         hasn't is recorded as failed; a system cron every quarter of an hour does). The
         run waits up to five minutes for the model inside that scheduled request, so
@@ -440,7 +453,8 @@ overrides are isolated so a re-sync doesn't lose them.
         a system cron that runs WP-CLI (`wp cron event run --due-now`) has no such
         limit.
       - **The Google Cloud project:** the Agent Platform API enabled, the models the
-        screen offers available to it on the US multi-region, and a budget alert, with a
+        screen offers available to it on the US multi-region (for the Gemini API: that
+        API enabled and billing on), and a budget alert, with a
         cap if it can have one, since an editor can start run after run, each sending
         every published project.
       - **The old key:** 0.3.1's Cloudflare Workers AI token isn't used any more, and
@@ -1084,8 +1098,8 @@ nothing from the database. Each class's docblock has the detail; this is the map
     run hears first that it's drafting (a transient for them, read once), and while a
     run goes the page's title starts "Drafting:". A button that names a model may
     wrap, so the screen doesn't scroll sideways at 320 pixels (Section 508 review). **Check** puts a draft's JSON through the same check as a paste, with
-    "<model>, on Google’s Agent Platform" offered for Made with (nothing, for a model no
-    longer offered), and the model's whole reply shown under the needs, read from what the site keeps. The paste and review
+    "<model>, on Google’s Agent Platform", or "on Google’s Gemini API" for a draft from
+    it, offered for Made with (nothing, for a model no longer offered), and the model's whole reply shown under the needs, read from what the site keeps. The paste and review
     forms carry which draft it is (its model and when it was started) through the
     checks after the JSON is edited; a draft replaced since says so. A draft that read
     a different number of projects from the number the site shows says so too, in the
@@ -1093,7 +1107,15 @@ nothing from the database. Each class's docblock has the detail; this is the map
     the topic pages give the number shown when it's marked reviewed.
 - `Agent_Platform` asks a Gemini model on Google's Gemini Enterprise Agent Platform,
   formerly Vertex AI, which GSL's IT services chose in place of Cloudflare Workers AI
-  (0.3.1); NOAA's AI policy still decides, plan open question 7. The project ID and API
+  (0.3.1), or, since 9 December (Eric), on Google's Gemini API, whichever the key is
+  for: an administrator picks the service, and nothing falls back to the other. The
+  Gemini API takes the same request at
+  `generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`, with no
+  project ID, and offers Gemini 3.8 Flash and 3.5 Flash-Lite, not 4 Argon, which it
+  sends to 4 Carbon from 15 December; a run keeps the service it used, for Made with.
+  `FIREHOUSE_GOOGLE_SERVICE` names it in `wp-config.php` (unset is Agent Platform; any
+  other value counts as no key). NOAA's AI policy still decides, plan open question 7.
+  The project ID and API
   key come from FireHouse → Settings, where an administrator saves them
   (`Agent_Platform_Key`), or else from the constants `FIREHOUSE_GOOGLE_PROJECT` and
   `FIREHOUSE_GOOGLE_API_KEY` in `wp-config.php`; Settings comes first (Eric, 18
@@ -1113,7 +1135,7 @@ nothing from the database. Each class's docblock has the detail; this is the map
   digits and `-`, starting with a letter; an API key of 30 to 200 letters, digits,
   `.`, `-` and `_`), so neither can add to the address or the header. A key shaped
   otherwise counts as none: the screens show no Analyze results, with no message, and
-  Site Health's Outside services check doesn't name Agent Platform's host. Updating
+  Site Health's Outside services check doesn't name the service's host. Updating
   to Installer revision 4 deletes the Workers AI key 0.3.1 kept
   (`Agent_Platform_Key::OLD_OPTION`), as uninstalling does; drafts from Workers AI's
   models aren't offered, so the screen no longer shows them. One POST, no redirects,
@@ -1133,8 +1155,11 @@ nothing from the database. Each class's docblock has the detail; this is the map
   first candidate's parts that aren't `thought`; `MAX_TOKENS` or Gemini 4's
   `CONTINUATION` marks it cut; no text says why, from `promptFeedback.blockReason` or
   the finish reason. A refusal says Google's reason with the key taken out, after plain
-  words for a refused key (401, 403), a used-up quota (429) and Google's own trouble
-  (5xx). Not yet run against Google: the site has no key.
+  words for a refused key (401, 403), a key restricted to another Google API (403
+  with `API_KEY_SERVICE_BLOCKED`), a used-up quota (429) and Google's own trouble
+  (5xx). The Gemini API path is `v1beta`, where `systemInstruction` and
+  `thinkingConfig` are. Against Google: a request sent as the plugin sends one was
+  answered by the Gemini API (9 December); the plugin itself hasn't run against either.
 - `Analysis` is Analyze results. A run is a WP-Cron event (`firehouse_analyze`) that
   carries the run's ID, so it runs that run and no other, one at a time; the option
   `firehouse_analysis` holds the run going and each model's latest result. Every
@@ -1162,8 +1187,9 @@ nothing from the database. Each class's docblock has the detail; this is the map
 - `Site_Health` adds four checks to Tools → Site Health, badged FireHouse:
   - **Outside services** (async): a HEAD request to the front page of doi.org,
     api.crossref.org and data.crosscite.org (`Doi_Lookup::HOSTS`), and
-    aiplatform.us.rep.googleapis.com (`Agent_Platform::HOST`) while the site has a
-    Google API key, with no key sent; any answer counts, and a host that can't be
+    aiplatform.us.rep.googleapis.com (`Agent_Platform::HOST`) or
+    generativelanguage.googleapis.com (`Agent_Platform::GEMINI_HOST`), whichever the
+    site's Google API key is for, with no key sent; any answer counts, and a host that can't be
     reached is named.
   - **Search engines** (direct): production should let them in, and any other
     `wp_get_environment_type()` keep them out (`blog_public`), so WordPress marks its
@@ -1431,7 +1457,8 @@ composer test       # PHPUnit
 Analyze results needs a Google API key. For the local copy, put a Google Cloud project
 ID and an API key from that project (bound to a service account that may use Agent
 Platform, formerly Vertex AI, and restricted to its API) in `.env` as
-`FIREHOUSE_GOOGLE_PROJECT` and `FIREHOUSE_GOOGLE_API_KEY` (`.env.example` has the
+`FIREHOUSE_GOOGLE_PROJECT` and `FIREHOUSE_GOOGLE_API_KEY`, or, for the Gemini API,
+`FIREHOUSE_GOOGLE_SERVICE=gemini-api` and the API key alone (`.env.example` has the
 lines), typed there yourself and never into a chat, an issue or a commit, then run
 `docker compose up -d`. `docker-compose.yml` passes them to `wp-config.php`'s
 constants. Without them, the synthesis screen offers only the paste. A key saved on

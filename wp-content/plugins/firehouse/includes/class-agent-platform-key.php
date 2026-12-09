@@ -14,11 +14,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Keeps the Google Cloud project ID and API key an administrator types on FireHouse →
- * Settings, for a site whose administrators can't edit wp-config.php (Eric, 18 November).
- * Agent_Platform uses it before wp-config.php's constants. Modeled on the TerraViz
- * plugin's service-token setting.
+ * Keeps the Google service, Cloud project ID and API key an administrator types on
+ * FireHouse → Settings, for a site whose administrators can't edit wp-config.php (Eric,
+ * 18 November). Agent_Platform uses it before wp-config.php's constants. Modeled on the
+ * TerraViz plugin's service-token setting.
  *
+ * - **The service** is Agent Platform or the Gemini API (Eric, 9 December), picked by
+ *   the administrator, never guessed from the key: Google's keys don't say which API
+ *   they're restricted to. One saved before there was a choice is Agent Platform's.
+ *   The project ID is needed only for Agent Platform.
  * - **Its own option and form,** not firehouse_settings: that option is read on every
  *   FireHouse page and saved by FireHouse Editors, and its form's "Nothing was changed"
  *   has to stay true. WordPress lets only an administrator (manage_options) save this
@@ -90,18 +94,20 @@ final class Agent_Platform_Key {
 	}
 
 	/**
-	 * The saved project ID and API key, the key opened, for Agent_Platform alone, which
-	 * sends it only to Google. Null when there's none, or its API key doesn't open.
+	 * The saved service, project ID and API key, the key opened, for Agent_Platform
+	 * alone, which sends it only to Google. Null when there's none, or its API key
+	 * doesn't open.
 	 *
-	 * @return array{project: string, key: string}|null
+	 * @return array{service: string, project: string, key: string}|null
 	 */
 	public static function credentials(): ?array {
 		$stored = self::stored();
-		if ( '' === $stored['project'] || '' === $stored['key'] ) {
+		if ( '' === $stored['key'] ) {
 			return null;
 		}
 		$key = self::open( $stored['key'] );
 		return null === $key ? null : array(
+			'service' => $stored['service'],
 			'project' => $stored['project'],
 			'key'     => $key,
 		);
@@ -139,9 +145,9 @@ final class Agent_Platform_Key {
 	/**
 	 * Checks a save from the key form. Nothing changes unless all is well: each problem
 	 * is recorded against its field, and what's saved stays. An empty API key keeps the
-	 * one saved; "Remove the key" takes both away.
+	 * one saved, whatever the service; "Remove the key" takes all of it away.
 	 *
-	 * @param mixed $input The form: project, typedKey, and remove.
+	 * @param mixed $input The form: service, project, typedKey, and remove.
 	 * @return mixed What's saved.
 	 */
 	public static function sanitize( mixed $input ): mixed {
@@ -153,10 +159,12 @@ final class Agent_Platform_Key {
 		// returned: a sealed API key where the form has a typed one. It's kept as it is if
 		// it opens, which only one sealed here can.
 		if ( ! array_key_exists( 'typedKey', $input ) ) {
+			$service = $input['service'] ?? Agent_Platform::AGENT_PLATFORM;
 			$project = $input['project'] ?? null;
 			$sealed  = $input['key'] ?? null;
-			return Agent_Platform::project_shaped( $project ) && is_string( $sealed ) && null !== self::open( $sealed )
+			return Agent_Platform::service_named( $service ) && self::project_fits( $service, $project ) && is_string( $sealed ) && null !== self::open( $sealed )
 				? array(
+					'service' => $service,
 					'project' => $project,
 					'key'     => $sealed,
 				)
@@ -166,12 +174,18 @@ final class Agent_Platform_Key {
 			return array();
 		}
 
+		// A form without the choice keeps the service saved.
+		$service  = array_key_exists( 'service', $input ) ? $input['service'] : self::stored()['service'];
 		$project  = is_string( $input['project'] ?? null ) ? trim( $input['project'] ) : '';
 		$typed    = is_string( $input['typedKey'] ) ? trim( $input['typedKey'] ) : '';
 		$sealed   = self::stored()['key'];
 		$problems = array();
-		if ( ! Agent_Platform::project_shaped( $project ) ) {
-			$problems['project'] = __( 'The project ID has to be 6 to 30 lowercase letters, digits and hyphens, starting with a letter, as the Google Cloud console shows it. It’s the project’s ID, not its name or number.', 'firehouse' );
+		if ( ! Agent_Platform::service_named( $service ) ) {
+			$problems['service'] = __( 'Pick the Google service the API key is restricted to.', 'firehouse' );
+		} elseif ( ! self::project_fits( $service, $project ) ) {
+			$problems['project'] = Agent_Platform::GEMINI_API === $service
+				? __( 'The Gemini API doesn’t need a project ID, so leave it empty or give one as the Google Cloud console shows it: 6 to 30 lowercase letters, digits and hyphens, starting with a letter.', 'firehouse' )
+				: __( 'The project ID has to be 6 to 30 lowercase letters, digits and hyphens, starting with a letter, as the Google Cloud console shows it. It’s the project’s ID, not its name or number.', 'firehouse' );
 		}
 		if ( '' !== $typed ) {
 			if ( ! Agent_Platform::key_shaped( $typed ) ) {
@@ -200,9 +214,21 @@ final class Agent_Platform_Key {
 			return $current;
 		}
 		return array(
+			'service' => $service,
 			'project' => $project,
 			'key'     => (string) $sealed,
 		);
+	}
+
+	/**
+	 * Whether a project ID fits a service: shaped like Google's for Agent Platform, which
+	 * needs it; empty or shaped like Google's for the Gemini API, which doesn't.
+	 *
+	 * @param mixed $service AGENT_PLATFORM or GEMINI_API.
+	 * @param mixed $project The project ID.
+	 */
+	private static function project_fits( mixed $service, mixed $project ): bool {
+		return Agent_Platform::project_shaped( $project ) || ( Agent_Platform::GEMINI_API === $service && '' === $project );
 	}
 
 	/**
@@ -229,6 +255,7 @@ final class Agent_Platform_Key {
 			return;
 		}
 		$errors  = self::errors();
+		$service = self::stored()['service'];
 		$project = self::stored()['project'];
 		$saved   = self::saved();
 		$focused = false;
@@ -242,7 +269,7 @@ final class Agent_Platform_Key {
 		};
 
 		echo '<div id="firehouse-google-ai"><h2>' . esc_html__( 'Google API key', 'firehouse' ) . '</h2>';
-		echo '<p>' . esc_html__( 'The Google Cloud project and API key Analyze results uses, on FireHouse → Synthesis, to have a Gemini model on Google’s Agent Platform (formerly Vertex AI) draft the synthesis. Only administrators see this. Save a key only once NOAA has approved Google’s Agent Platform for this site.', 'firehouse' ) . '</p>';
+		echo '<p>' . esc_html__( 'The Google service and API key Analyze results uses, on FireHouse → Synthesis, to have a Gemini model draft the synthesis. Only administrators see this. Save a key only once NOAA has approved the service you pick for this site.', 'firehouse' ) . '</p>';
 		echo '<p><strong>' . esc_html( self::status() ) . '</strong></p>';
 		if ( ! self::salts_in_config() ) {
 			echo '<p>' . esc_html__( 'This site’s wp-config.php doesn’t set its own AUTH_KEY and AUTH_SALT, so an API key can’t be saved here: ask whoever runs the server to set them, or to put the key in wp-config.php.', 'firehouse' ) . '</p>';
@@ -259,11 +286,12 @@ final class Agent_Platform_Key {
 			?>
 			<table class="form-table" role="presentation"><tbody>
 			<?php
+			self::service_row( $service, $errors, $state );
 			self::row(
 				'project',
 				__( 'Project ID', 'firehouse' ),
 				'<input type="text" name="' . esc_attr( self::OPTION . '[project]' ) . '" value="' . esc_attr( $project ) . '" class="regular-text code" autocomplete="off" spellcheck="false"' . $state( self::field_id( 'project' ) ),
-				__( 'The ID of the Google Cloud project the API key belongs to, as the console’s project picker shows it.', 'firehouse' ),
+				__( 'For Agent Platform: the ID of the Google Cloud project the API key belongs to, as the console’s project picker shows it. The Gemini API doesn’t need it, since its key says the project.', 'firehouse' ),
 				$errors
 			);
 			self::row(
@@ -272,7 +300,7 @@ final class Agent_Platform_Key {
 				'<input type="password" name="' . esc_attr( self::OPTION . '[typedKey]' ) . '" value="" class="regular-text code" autocomplete="new-password" spellcheck="false"' . $state( self::field_id( 'key' ) ),
 				$saved
 					? __( 'An API key is saved. It’s never shown again; leave this empty to keep it, or type a new one to replace it.', 'firehouse' )
-					: __( 'An API key from that project, restricted to the Agent Platform API and bound to a service account that may only ask its models (aiplatform.endpoints.predict). It’s sealed before it’s saved, and never shown again.', 'firehouse' ),
+					: __( 'An API key restricted to the service’s API: the Agent Platform API, bound to a service account that may only ask its models (aiplatform.endpoints.predict); or the Gemini API. It’s sealed before it’s saved, and never shown again.', 'firehouse' ),
 				$errors
 			);
 			if ( $saved ) {
@@ -294,20 +322,77 @@ final class Agent_Platform_Key {
 	}
 
 	/**
-	 * Where the key Analyze results uses comes from, in a sentence.
+	 * Draws the service's row: a choice of the two, under a legend, with what each means
+	 * for where the projects' text goes.
+	 *
+	 * @param string                $service The service saved.
+	 * @param array<string, string> $errors  The problems with a refused save, by field ID.
+	 * @param callable              $state   Gives a field's aria-invalid and autofocus, by its ID.
+	 */
+	private static function service_row( string $service, array $errors, callable $state ): void {
+		$id    = self::field_id( 'service' );
+		$error = $errors[ $id ] ?? null;
+		$about = array(
+			Agent_Platform::AGENT_PLATFORM => array(
+				__( 'Agent Platform (formerly Vertex AI)', 'firehouse' ),
+				__( 'Google Cloud’s. Google keeps the model’s work in the United States, and lists the service as FedRAMP High authorized.', 'firehouse' ),
+			),
+			Agent_Platform::GEMINI_API     => array(
+				__( 'Gemini API', 'firehouse' ),
+				__( 'The one Google AI Studio uses. Google may store or cache what’s sent in any country, and doesn’t list the service as FedRAMP authorized. Use it only with a key whose project has billing turned on: without billing, Google uses what’s sent to improve its products, and the survey form promises submitters theirs won’t train a model.', 'firehouse' ),
+			),
+		);
+		// The fieldset has the field's ID, so a refused save's link lands on it; each
+		// radio is described by the error too, since not every screen reader reads a
+		// fieldset's description.
+		printf(
+			'<tr%1$s><th scope="row">%2$s</th><td><fieldset id="%3$s" tabindex="-1"><legend class="screen-reader-text">%2$s</legend>',
+			null === $error ? '' : ' class="form-invalid form-required"',
+			esc_html__( 'Google service', 'firehouse' ),
+			esc_attr( $id )
+		);
+		if ( null !== $error ) {
+			printf( '<p class="description" id="%1$s-error"><strong>%2$s</strong> %3$s</p>', esc_attr( $id ), esc_html__( 'Error:', 'firehouse' ), esc_html( $error ) );
+		}
+		$first = true;
+		foreach ( $about as $value => list( $label, $description ) ) {
+			$option = $id . '-' . $value;
+			printf(
+				'<p><label for="%1$s"><input type="radio" id="%1$s" name="%2$s" value="%3$s" aria-describedby="%4$s%1$s-description"%5$s%6$s /> %7$s</label></p><p class="description" id="%1$s-description">%8$s</p>',
+				esc_attr( $option ),
+				esc_attr( self::OPTION . '[service]' ),
+				esc_attr( $value ),
+				null === $error ? '' : esc_attr( $id . '-error ' ),
+				$service === $value ? ' checked="checked"' : '',
+				// The focus, not aria-invalid, which a radio doesn't take.
+				$first ? str_replace( ' aria-invalid="true"', '', $state( $id ) ) : '', // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed attributes.
+				esc_html( $label ),
+				esc_html( $description )
+			);
+			$first = false;
+		}
+		echo '</fieldset></td></tr>';
+	}
+
+	/**
+	 * Where the key Analyze results uses comes from, and its service, in a sentence.
 	 */
 	public static function status(): string {
 		$source = Agent_Platform::source();
+		$name   = Agent_Platform::name( (string) Agent_Platform::service() );
 		if ( self::unreadable() ) {
 			return Agent_Platform::FROM_CONFIG === $source
-				? __( 'A key is saved here, but its API key can’t be read any more, because the site’s salts have changed. Until it’s typed again, Analyze results uses the key in wp-config.php.', 'firehouse' )
+				/* translators: %s: the service, as "Google’s Agent Platform". */
+				? sprintf( __( 'A key is saved here, but its API key can’t be read any more, because the site’s salts have changed. Until it’s typed again, Analyze results uses the key in wp-config.php, on %s.', 'firehouse' ), $name )
 				: __( 'A key is saved here, but its API key can’t be read any more, because the site’s salts have changed. Until it’s typed again, Analyze results is turned off.', 'firehouse' );
 		}
 		if ( Agent_Platform::FROM_SETTINGS === $source ) {
-			return __( 'Analyze results uses the key saved here.', 'firehouse' );
+			/* translators: %s: the service, as "Google’s Agent Platform". */
+			return sprintf( __( 'Analyze results uses the key saved here, on %s.', 'firehouse' ), $name );
 		}
 		if ( Agent_Platform::FROM_CONFIG === $source ) {
-			return __( 'Analyze results uses the key in wp-config.php. A key saved here would be used in its place.', 'firehouse' );
+			/* translators: %s: the service, as "Google’s Agent Platform". */
+			return sprintf( __( 'Analyze results uses the key in wp-config.php, on %s. A key saved here would be used in its place.', 'firehouse' ), $name );
 		}
 		return __( 'The site has no Google API key, so Analyze results is turned off.', 'firehouse' );
 	}
@@ -349,14 +434,16 @@ final class Agent_Platform_Key {
 	}
 
 	/**
-	 * What's saved, each part '' when there's none.
+	 * What's saved, the project ID and API key '' when there's none. The service is Agent
+	 * Platform's for a key saved before there was a choice, and for none.
 	 *
-	 * @return array{project: string, key: string}
+	 * @return array{service: string, project: string, key: string}
 	 */
 	private static function stored(): array {
 		$stored = get_option( self::OPTION, array() );
 		$stored = is_array( $stored ) ? $stored : array();
 		return array(
+			'service' => Agent_Platform::service_named( $stored['service'] ?? null ) ? $stored['service'] : Agent_Platform::AGENT_PLATFORM,
 			'project' => is_string( $stored['project'] ?? null ) ? $stored['project'] : '',
 			'key'     => is_string( $stored['key'] ?? null ) ? $stored['key'] : '',
 		);

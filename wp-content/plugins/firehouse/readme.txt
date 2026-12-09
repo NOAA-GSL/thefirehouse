@@ -179,11 +179,12 @@ look in any theme.
 Three times: the visitor's browser loads the coverage map's basemap tiles from Esri;
 the server looks up a paper's title by its DOI when a survey form submission gives
 one; and, only on a site given a Google API key, the server sends the published
-projects to Google's Gemini Enterprise Agent Platform when an editor chooses Analyze
-results. See External services. When an administrator opens Tools → Site Health, the
-plugin's checks also ask the DOI lookups' and Agent Platform's hosts (not Esri's) for
-their front pages, and load the site's own FireHouse landing page. The plugin's code on the server
-makes no other request to another site, and its fonts, icons and scripts are served from the plugin.
+projects to Google's Gemini Enterprise Agent Platform or Google's Gemini API, whichever
+the key is for, when an editor chooses Analyze results. See External services. When an
+administrator opens Tools → Site Health, the plugin's checks also ask the DOI lookups'
+hosts and that Google service's (not Esri's) for their front pages, and load the
+site's own FireHouse landing page. The plugin's code on the server makes no other
+request to another site, and its fonts, icons and scripts are served from the plugin.
 
 = Who can change what? =
 
@@ -232,8 +233,8 @@ each survey form submission arrives as a draft project for them to review.
 
 The plugin uses three outside services: the coverage map's basemap tiles, which the
 visitor's browser loads; DOI lookups, which the server makes for the survey form; and
-Google's Gemini Enterprise Agent Platform, which the server asks for a synthesis, only
-on a site given a key.
+Google's Gemini Enterprise Agent Platform or Google's Gemini API, which the server asks
+for a synthesis, only on a site given a key for one of them, and only the one it's for.
 
 = The coverage map's tiles =
 
@@ -295,12 +296,14 @@ https://datacite.org/privacy-policy/.
 
 = Google's Gemini Enterprise Agent Platform =
 
-Formerly Vertex AI. Only on a site with a Google API key: a Google Cloud project ID and
-an API key from that project, bound to a service account and restricted to Agent
-Platform's API. An administrator saves them on FireHouse → Settings, the API
-key sealed with the site's salts, or wp-config.php defines them as
-FIREHOUSE_GOOGLE_PROJECT and FIREHOUSE_GOOGLE_API_KEY. Without one the plugin never
-contacts it, and FireHouse → Synthesis offers only the paste. When a FireHouse Editor
+Formerly Vertex AI. Only on a site with a Google API key for it: a Google Cloud
+project ID and an API key from that project, bound to a service account and restricted
+to Agent Platform's API. An administrator saves them on FireHouse → Settings, with
+Agent Platform picked as the service, the API key sealed with the site's salts, or
+wp-config.php defines them as FIREHOUSE_GOOGLE_PROJECT and FIREHOUSE_GOOGLE_API_KEY,
+with FIREHOUSE_GOOGLE_SERVICE unset or "agent-platform". Without one the plugin never
+contacts it, and FireHouse → Synthesis offers only the paste, unless the key is for the
+Gemini API (below). When a FireHouse Editor
 or an administrator chooses Analyze results there, the server sends one request to
 aiplatform.us.rep.googleapis.com, Agent Platform's endpoint for the United States
 multi-region, for that project and the Gemini model they picked, with the API key in
@@ -325,11 +328,38 @@ Google Cloud's terms: https://cloud.google.com/terms, and its Service Specific T
 https://cloud.google.com/terms/service-terms. Its privacy notice:
 https://cloud.google.com/terms/cloud-privacy-notice.
 
+= Google's Gemini API =
+
+The Gemini Developer API, which Google AI Studio uses. Only on a site with a Google API
+key for it: an API key bound to a service account and restricted to the Gemini API,
+which says its project itself. An administrator saves it on FireHouse → Settings, with
+the Gemini API picked as the service, the API key sealed with the site's salts, or
+wp-config.php defines FIREHOUSE_GOOGLE_SERVICE as "gemini-api" and
+FIREHOUSE_GOOGLE_API_KEY. A site with a key for it never contacts Agent Platform, and
+one with a key for Agent Platform never contacts it. When a FireHouse Editor or an
+administrator chooses Analyze results, the server sends one request to
+generativelanguage.googleapis.com, for the Gemini model they picked, with the API key in
+its x-goog-api-key header. It carries the same as Agent Platform's above, and nothing
+more. The models are Gemini 3.8 Flash and Gemini 3.5 Flash-Lite.
+
+The Gemini API has no choice of region: Google may store or cache what's sent in any
+country where it or its agents have facilities. Google treats it as a Paid Service only
+for a project with an active billing account, which FireHouse needs, since its survey
+form promises submitters their answers won't train a model. Then it doesn't use prompts or responses
+to improve its products, and logs them for a limited time only to detect and prevent
+violations of its policies. Without billing, it uses them to improve its products, and
+its human reviewers may read them. Google doesn't list the Gemini API as FedRAMP
+authorized. The Gemini API's Additional Terms of Service:
+https://ai.google.dev/gemini-api/terms.
+Google's Terms of Service: https://policies.google.com/terms. Its privacy policy:
+https://policies.google.com/privacy.
+
 = Site Health checks =
 
 When someone who may see Tools → Site Health opens it, the plugin checks that the
-server can reach doi.org, api.crossref.org and data.crosscite.org, and
-aiplatform.us.rep.googleapis.com on a site given a Google API key: one HEAD request to each host's
+server can reach doi.org, api.crossref.org and data.crosscite.org, and, on a site
+given a Google API key, the host of the service it's for, aiplatform.us.rep.googleapis.com
+or generativelanguage.googleapis.com: one HEAD request to each host's
 front page, carrying only the plugin's name as its user agent, no key and nothing
 about the site's content or people. It also loads the site's own FireHouse landing
 page, as a visitor would, to see whether a cache keeps it. Neither runs in WordPress's
@@ -337,6 +367,17 @@ weekly Site Health check, so they happen only while someone is looking. These ho
 terms and privacy policies are above.
 
 == Changelog ==
+
+= Unreleased =
+* Analyze results can use Google's Gemini API, the one AI Studio uses, as well as
+  Google's Agent Platform. FireHouse → Settings asks which service the key is
+  restricted to, and needs a project ID only for Agent Platform; wp-config.php names
+  the Gemini API with FIREHOUSE_GOOGLE_SERVICE. The projects go only to the service
+  picked, never to the other. The Gemini API offers Gemini 3.8 Flash and 3.5
+  Flash-Lite; Gemini 4 Argon stays Agent Platform's. A key saved before is Agent
+  Platform's, as it was. Made with names the service a draft came from.
+* A key restricted to the other service's API says so when a draft fails, and what
+  to do.
 
 = 0.3.4 =
 0.3.3 and the changes below, set as 0.3.4 on 9 December (Eric) for GSL's test site.

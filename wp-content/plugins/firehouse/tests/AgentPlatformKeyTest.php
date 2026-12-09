@@ -121,16 +121,18 @@ final class AgentPlatformKeyTest extends WordPressTestCase {
 		$this->assertNotSame( $saved['key'], Agent_Platform_Key::sanitize( array( 'typedKey' => self::API_KEY ) + $saved )['key'], 'A new nonce each time.' );
 		$this->assertSame(
 			array(
+				'service' => Agent_Platform::AGENT_PLATFORM,
 				'project' => self::PROJECT_ID,
 				'key'     => self::API_KEY,
 			),
-			Agent_Platform_Key::credentials()
+			Agent_Platform_Key::credentials(),
+			'A form without the choice keeps the service saved, Agent Platform where there was none.'
 		);
 		$this->assertTrue( Agent_Platform_Key::saved() );
 		$this->assertFalse( Agent_Platform_Key::unreadable() );
 		$this->assertTrue( Agent_Platform::configured() );
 		$this->assertSame( Agent_Platform::FROM_SETTINGS, Agent_Platform::source() );
-		$this->assertSame( 'Analyze results uses the key saved here.', Agent_Platform_Key::status() );
+		$this->assertSame( 'Analyze results uses the key saved here, on Google’s Agent Platform.', Agent_Platform_Key::status() );
 	}
 
 	/**
@@ -174,7 +176,7 @@ final class AgentPlatformKeyTest extends WordPressTestCase {
 		define( Agent_Platform::PROJECT, self::OTHER_PROJECT ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound -- The plugin's own constant, as wp-config.php sets it.
 		define( Agent_Platform::API_KEY, 'fake-wp-config-key_0123456789abcdefgh' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.VariableConstantNameFound -- The plugin's own constant, as wp-config.php sets it.
 		$this->assertSame( Agent_Platform::FROM_CONFIG, Agent_Platform::source() );
-		$this->assertSame( 'Analyze results uses the key in wp-config.php. A key saved here would be used in its place.', Agent_Platform_Key::status() );
+		$this->assertSame( 'Analyze results uses the key in wp-config.php, on Google’s Agent Platform. A key saved here would be used in its place.', Agent_Platform_Key::status() );
 
 		$this->save(
 			array(
@@ -201,6 +203,79 @@ final class AgentPlatformKeyTest extends WordPressTestCase {
 		$this->salt = 'changed';
 		$this->assertSame( Agent_Platform::FROM_CONFIG, Agent_Platform::source() );
 		$this->assertStringContainsString( 'Analyze results uses the key in wp-config.php', Agent_Platform_Key::status() );
+	}
+
+	/**
+	 * A key for the Gemini API is saved without a project ID, and asks the Gemini API's
+	 * host; a malformed project ID is still refused, and Agent Platform still needs one.
+	 * Changing the service keeps the API key saved, as changing the project does.
+	 */
+	public function test_a_gemini_api_key_needs_no_project(): void {
+		$saved = $this->save(
+			array(
+				'service'  => Agent_Platform::GEMINI_API,
+				'project'  => '',
+				'typedKey' => self::API_KEY,
+			)
+		);
+
+		$this->assertSame( array(), $this->errors );
+		$this->assertSame( Agent_Platform::GEMINI_API, $saved['service'] );
+		$this->assertSame( '', $saved['project'] );
+		$this->assertSame( Agent_Platform::GEMINI_API, Agent_Platform::service() );
+		$this->assertSame( 'Analyze results uses the key saved here, on Google’s Gemini API.', Agent_Platform_Key::status() );
+		$asked = array();
+		Functions\when( 'wp_json_encode' )->alias( static fn( mixed $data ): string => (string) json_encode( $data ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Standing in for wp_json_encode().
+		Functions\when( 'wp_remote_retrieve_response_code' )->justReturn( 200 );
+		Functions\when( 'wp_remote_retrieve_body' )->justReturn( '{"candidates":[{"content":{"parts":[{"text":"A reply"}]},"finishReason":"STOP"}]}' );
+		Functions\when( 'wp_safe_remote_post' )->alias(
+			static function ( string $url, array $args ) use ( &$asked ): array {
+				$asked[] = array( $url, $args['headers']['x-goog-api-key'] );
+				return array();
+			}
+		);
+		$this->assertSame( 'A reply', Agent_Platform::ask( Agent_Platform::DEFAULT_MODEL, array() )['text'] ?? null );
+		$this->assertSame( array( 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent', self::API_KEY ), $asked[0] );
+
+		$switched = $this->save(
+			array(
+				'service'  => Agent_Platform::AGENT_PLATFORM,
+				'project'  => self::PROJECT_ID,
+				'typedKey' => '',
+			)
+		);
+		$this->assertSame( $saved['key'], $switched['key'], 'The API key stays.' );
+		$this->assertSame( Agent_Platform::AGENT_PLATFORM, Agent_Platform::service() );
+
+		$cases = array(
+			'firehouse-google-ai-project' => array(
+				'service'  => Agent_Platform::GEMINI_API,
+				'project'  => 'Not A Project',
+				'typedKey' => '',
+			),
+			'firehouse-google-ai-service' => array(
+				'service'  => 'vertex-ai',
+				'project'  => self::PROJECT_ID,
+				'typedKey' => '',
+			),
+		);
+		foreach ( $cases as $field => $form ) {
+			$this->errors = array();
+			$this->assertSame( $switched, Agent_Platform_Key::sanitize( $form ), $field );
+			$this->assertSame( array( $field ), array_keys( Agent_Platform_Key::errors() ), $field );
+		}
+		$this->errors = array();
+		$this->assertSame(
+			$switched,
+			Agent_Platform_Key::sanitize(
+				array(
+					'service'  => Agent_Platform::AGENT_PLATFORM,
+					'project'  => '',
+					'typedKey' => '',
+				)
+			)
+		);
+		$this->assertStringStartsWith( 'The project ID has to be', Agent_Platform_Key::errors()['firehouse-google-ai-project'] ?? '' );
 	}
 
 	/**
@@ -339,6 +414,13 @@ final class AgentPlatformKeyTest extends WordPressTestCase {
 		);
 
 		$this->assertSame( $first, Agent_Platform_Key::sanitize( $first ) );
+		$gemini = array(
+			'service' => Agent_Platform::GEMINI_API,
+			'project' => '',
+			'key'     => $first['key'],
+		);
+		$this->assertSame( $gemini, Agent_Platform_Key::sanitize( $gemini ) );
+		$this->assertSame( array(), Agent_Platform_Key::sanitize( array( 'service' => 'vertex-ai' ) + $first ) );
 		$this->assertSame(
 			array(),
 			Agent_Platform_Key::sanitize(
@@ -383,9 +465,19 @@ final class AgentPlatformKeyTest extends WordPressTestCase {
 		$this->assertStringNotContainsString( $this->options[ Agent_Platform_Key::OPTION ]['key'], $html );
 		$this->assertStringNotContainsString( 'id="_wpnonce"', $html );
 
+		// The service, a choice of two under a legend, the one saved picked.
+		$this->assertStringContainsString( '<fieldset id="firehouse-google-ai-service" tabindex="-1"><legend class="screen-reader-text">Google service</legend>', $html );
+		$this->assertStringContainsString( '<label for="firehouse-google-ai-service-agent-platform"><input type="radio" id="firehouse-google-ai-service-agent-platform" name="firehouse_google_ai_key[service]" value="agent-platform" aria-describedby="firehouse-google-ai-service-agent-platform-description" checked="checked" /> Agent Platform (formerly Vertex AI)</label>', $html );
+		$this->assertStringContainsString( '<label for="firehouse-google-ai-service-gemini-api"><input type="radio" id="firehouse-google-ai-service-gemini-api" name="firehouse_google_ai_key[service]" value="gemini-api" aria-describedby="firehouse-google-ai-service-gemini-api-description" /> Gemini API</label>', $html );
+		$this->assertStringContainsString( 'Use it only with a key whose project has billing turned on: without billing, Google uses what’s sent to improve its products, and the survey form promises submitters theirs won’t train a model.', $html );
+
 		// Each ID once, so each label names its own box and a refused save's link lands on it.
 		preg_match_all( '/\sid="([^"]+)"/', $html, $ids );
 		$this->assertSame( array_unique( $ids[1] ), $ids[1], 'No ID twice.' );
+		preg_match_all( '/aria-describedby="([^"]+)"/', $html, $described );
+		foreach ( explode( ' ', implode( ' ', $described[1] ) ) as $id ) {
+			$this->assertContains( $id, $ids[1], 'Each description is on the page: ' . $id );
+		}
 		foreach ( array( 'firehouse-google-ai-project', 'firehouse-google-ai-key' ) as $id ) {
 			$this->assertMatchesRegularExpression( '/<label for="' . $id . '">[^<]+<\/label><\/th><td><input [^>]*id="' . $id . '"/', $html, $id );
 		}
@@ -395,6 +487,66 @@ final class AgentPlatformKeyTest extends WordPressTestCase {
 		ob_start();
 		Agent_Platform_Key::render();
 		$this->assertSame( '', ob_get_clean() );
+	}
+
+	/**
+	 * A refused service marks the choice: its error is said, the refused save's link lands
+	 * on the fieldset, each radio is described by the error, and the first takes the
+	 * focus, with no aria-invalid, which a radio doesn't take.
+	 */
+	public function test_a_refused_service_marks_the_choice(): void {
+		$this->save(
+			array(
+				'project'  => self::PROJECT_ID,
+				'typedKey' => self::API_KEY,
+			)
+		);
+		Agent_Platform_Key::sanitize(
+			array(
+				'service'  => 'elsewhere',
+				'project'  => self::PROJECT_ID,
+				'typedKey' => '',
+			)
+		);
+		$this->assertSame( array( 'firehouse-google-ai-service' => 'Pick the Google service the API key is restricted to.' ), Agent_Platform_Key::errors() );
+		Functions\when( 'wp_create_nonce' )->justReturn( 'nonce' );
+		Functions\when( 'wp_referer_field' )->justReturn( '' );
+		Functions\when( 'submit_button' )->justReturn( null );
+
+		ob_start();
+		Agent_Platform_Key::render();
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( '<tr class="form-invalid form-required"><th scope="row">Google service</th><td><fieldset id="firehouse-google-ai-service" tabindex="-1">', $html );
+		$this->assertStringContainsString( '<p class="description" id="firehouse-google-ai-service-error"><strong>Error:</strong> Pick the Google service the API key is restricted to.</p>', $html );
+		$this->assertStringContainsString( 'value="agent-platform" aria-describedby="firehouse-google-ai-service-error firehouse-google-ai-service-agent-platform-description" checked="checked" autofocus />', $html );
+		$this->assertStringContainsString( 'value="gemini-api" aria-describedby="firehouse-google-ai-service-error firehouse-google-ai-service-gemini-api-description" />', $html );
+		$this->assertStringNotContainsString( 'aria-invalid', $html );
+	}
+
+	/**
+	 * A key saved before the choice of service, as 0.3.4 kept it, is Agent Platform's.
+	 */
+	public function test_a_key_saved_before_the_choice_is_agent_platforms(): void {
+		$saved = $this->save(
+			array(
+				'project'  => self::PROJECT_ID,
+				'typedKey' => self::API_KEY,
+			)
+		);
+		unset( $saved['service'] );
+		$this->options[ Agent_Platform_Key::OPTION ] = $saved;
+
+		$this->assertSame(
+			array(
+				'service' => Agent_Platform::AGENT_PLATFORM,
+				'project' => self::PROJECT_ID,
+				'key'     => self::API_KEY,
+			),
+			Agent_Platform_Key::credentials()
+		);
+		$this->assertSame( Agent_Platform::AGENT_PLATFORM, Agent_Platform::service() );
+		$this->assertSame( 'Analyze results uses the key saved here, on Google’s Agent Platform.', Agent_Platform_Key::status() );
 	}
 
 	/**

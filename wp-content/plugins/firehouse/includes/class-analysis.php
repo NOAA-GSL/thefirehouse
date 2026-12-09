@@ -1,6 +1,7 @@
 <?php
 /**
- * Analyze results: a synthesis drafted by a Gemini model on Google’s Agent Platform.
+ * Analyze results: a synthesis drafted by a Gemini model on Google’s Agent Platform or
+ * its Gemini API.
  *
  * @package Firehouse
  */
@@ -119,14 +120,14 @@ final class Analysis {
 	/**
 	 * Starts a run with a model, unless one is going.
 	 *
-	 * @param string $model One of Agent_Platform::MODELS.
+	 * @param string $model One of Agent_Platform::MODELS, offered on the key's service.
 	 * @return string|null What stopped it, or null once it's started.
 	 */
 	public static function start( string $model ): ?string {
 		if ( ! Agent_Platform::configured() ) {
 			return __( 'The site has no Google API key.', 'firehouse' );
 		}
-		if ( ! Agent_Platform::offered( $model ) ) {
+		if ( ! Agent_Platform::available( $model ) ) {
 			return __( 'Pick a model from the list.', 'firehouse' );
 		}
 		$id   = wp_generate_password( 16, false );
@@ -201,6 +202,9 @@ final class Analysis {
 			'by'       => (string) ( $run['by'] ?? '' ),
 			'projects' => count( $parts['projects'] ),
 			'prompt'   => $prompt,
+			// The one the key is for as the request goes, so Made with names where the
+			// draft came from even after an administrator changes it.
+			'service'  => (string) Agent_Platform::service(),
 		);
 		$unseen                    = self::unseen( $parts );
 		if ( array() === $parts['projects'] ) {

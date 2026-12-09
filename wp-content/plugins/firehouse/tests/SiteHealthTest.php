@@ -128,6 +128,29 @@ final class SiteHealthTest extends WordPressTestCase {
 	}
 
 	/**
+	 * With a key for the Gemini API, its host is asked in Agent Platform's place.
+	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	public function test_with_a_gemini_api_key_its_host_is_reached(): void {
+		define( 'FIREHOUSE_GOOGLE_SERVICE', 'gemini-api' );
+		define( 'FIREHOUSE_GOOGLE_API_KEY', 'fake-test-key_0123456789abcdefghijklmn' );
+		Functions\when( 'wp_safe_remote_head' )->alias(
+			function ( string $url ): array {
+				$this->asked[] = $url;
+				return array( 'response' => array( 'code' => 404 ) );
+			}
+		);
+
+		$result = Site_Health::outbound();
+
+		$this->assertSame( 'https://generativelanguage.googleapis.com/', end( $this->asked ) );
+		$this->assertNotContains( 'https://aiplatform.us.rep.googleapis.com/', $this->asked );
+		$this->assertStringContainsString( 'asks a Gemini model on generativelanguage.googleapis.com, Google’s Gemini API.', $result['description'] );
+		$this->assertStringContainsString( 'on Google’s Gemini API', Site_Health::ai_key()['description'] );
+	}
+
+	/**
 	 * With a Google API key, Agent Platform's host is asked too, without the key.
 	 */
 	#[RunInSeparateProcess]

@@ -12,17 +12,17 @@ Make a new one when projects have been published or taken off the site since the
 
 There are two ways to make one. Either way, it goes through the same check and Mark reviewed step.
 
-- **Analyze results**, on FireHouse → Synthesis, has a Gemini model on Google's Agent Platform, formerly Vertex AI, draft it. You see it only on a site with a Google API key, which an administrator gives it; see the next section.
+- **Analyze results**, on FireHouse → Synthesis, has a Gemini model on Google's Agent Platform, formerly Vertex AI, or on Google's Gemini API, draft it: whichever the site's key is for. You see it only on a site with a Google API key, which an administrator gives it; see the next section.
 - **NotebookLM:** download the source, run the team's prompt in the notebook, and paste the result. Start at step 1.
 
 ## Analyze results
 
-The model is sent the published projects, word for word, the four topic areas, and the prompt on FireHouse → Settings. Nothing private goes, and no earlier synthesis. Google processes it in the United States and doesn't train its models on it. It may keep it for up to a day as a cache, and for up to 90 days if its filters flag a request as possible abuse.
+The model is sent the published projects, word for word, the four topic areas, and the prompt on FireHouse → Settings. Nothing private goes, and no earlier synthesis. The Analyze results section names the Google service the site uses. On Agent Platform, Google processes it in the United States and doesn't train its models on it; it may keep it for up to a day as a cache, and for up to 90 days if its filters flag a request as possible abuse. On the Gemini API, Google may store or cache it in any country; with billing on, as FireHouse needs it, Google doesn't use it to improve its products, and logs it for a limited time to watch for abuse of its policies.
 
-1. On **FireHouse → Synthesis**, under **Analyze results**, pick a **Model** and choose **Analyze results**. Gemini 3.8 Flash, Google's newest fast model, is picked to start with. Gemini 4 Argon is Google's strongest, slower and dearer per run; Gemini 3.5 Flash-Lite is its cheapest. If a draft fails with "Google refused the key", tell an administrator.
+1. On **FireHouse → Synthesis**, under **Analyze results**, pick a **Model** and choose **Analyze results**. Gemini 3.8 Flash, Google's newest fast model, is picked to start with. Gemini 4 Argon, offered only on Agent Platform, is Google's strongest, slower and dearer per run; Gemini 3.5 Flash-Lite is its cheapest. If a draft fails with "Google refused the key", tell an administrator.
 2. The page says at the top that the model is drafting. It drafts in the background, which takes a few minutes, or up to a quarter of an hour longer on some sites. Reload the page to see when it's done. One model drafts at a time.
 3. Each model's latest draft is kept under its name, so you can have several models draft and compare them. **Its whole reply** shows everything the model wrote, with the entries each need draws on if the model gave them: the prompt asks for them, but not every model gives them. **The prompt it was given** shows the prompt it ran.
-4. Choose **Check** under the draft you want: the button names the model, as in "Check Gemini 4 Argon's draft". Its JSON goes into the box at the bottom and is checked, as in step 4 below, and **Made with** starts with the model's name.
+4. Choose **Check** under the draft you want: the button names the model, as in "Check Gemini 4 Argon's draft". Its JSON goes into the box at the bottom and is checked, as in step 4 below, and **Made with** starts with the model's name and the service it came from.
 5. Review it as in step 3, with the model's whole reply, which stays under the needs while you check and edit, in place of NotebookLM's citations. Where the reply doesn't give the entries behind a need, read the projects the need names before you keep it. The needs table gives their titles: find each under **FireHouse → Projects**, or on the site under /firehouse/projects/. Then mark it reviewed as in step 5.
 
 ![The Analyze results section: a Model list with Gemini 3.8 Flash picked, and the Analyze results button](images/analyze-results.webp "Analyze results, on FireHouse → Synthesis.")

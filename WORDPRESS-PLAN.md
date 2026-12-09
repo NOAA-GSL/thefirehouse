@@ -57,11 +57,11 @@ that produced it).
 | Caching | **Cloudflare doesn't cache HTML** on either site (`cf-cache-status: DYNAMIC` on both, checked 1 November), so publishing shows up immediately and the plugin needs no purge step (see [Caching](#caching)). |
 | Install path | Security reviews each plugin release; developers install it. |
 | WP-CLI | **Not relied on.** Everything, including the first data load, is done in wp-admin. |
-| Outbound network | Believed allowed (doi.org). DOI lookups also reach api.crossref.org and data.crosscite.org, where doi.org forwards them. The AI service adds aiplatform.us.rep.googleapis.com (Google's Agent Platform, US multi-region), on a site given its key. A Site Health check confirms them on the test site. |
+| Outbound network | Believed allowed (doi.org). DOI lookups also reach api.crossref.org and data.crosscite.org, where doi.org forwards them. The AI service adds aiplatform.us.rep.googleapis.com (Google's Agent Platform, US multi-region), or generativelanguage.googleapis.com (Google's Gemini API), whichever a site's key is for. A Site Health check confirms them on the test site. |
 | Survey tool | **A form built into the plugin** (29 October), in its own `survey/` folder (31 October), which uses the plugin's storage, settings and markup classes. See [The survey form](#the-survey-form). Until the plugin launches, researchers submit through the **Google Form** that replaced Colorado State's Qualtrics; it belongs to Emily's account in NOAA's Google Workspace. Its responses go into the site's files through the existing import script, as today, and reach WordPress in the seed bundle at launch (see [Importing the Google Form until launch](#importing-the-google-form-until-launch)). |
 | Responses so far | Qualtrics is closed, and every real submission was re-entered through the Google Form (28 October), so the form's Sheet is the complete record. |
 | Survey API sync | **Dropped** (29 October). With the form in the plugin there is no Sheet to sync. |
-| AI synthesis | **Runs from the plugin** (agreed with Stephanie and Emily, 28 October). An **Analyze results** button sends the published projects and the team's prompt to an approved AI service, and the result waits as a draft for review. The service will likely be Cloudflare Workers AI or Amazon Bedrock, and either needs approval under NOAA's AI policy (open question 7). The model is still open (1 November) and is chosen by checking its output. Until then, and as the fallback, the synthesis screen takes NotebookLM's output by paste. See [The AI service](#the-ai-service). *Cloudflare Workers AI is tried first (Eric, 16 November), with its key in `wp-config.php` (saved on FireHouse → Settings first since Eric, 18 November) and a choice of models from US companies only (Eric, 16 November). It stays a trial until NOAA's AI policy approves it.* *Changed (19 November): Google's Gemini Enterprise Agent Platform, formerly Vertex AI, in its place, with GSL's IT services issuing the key; see The AI service.* |
+| AI synthesis | **Runs from the plugin** (agreed with Stephanie and Emily, 28 October). An **Analyze results** button sends the published projects and the team's prompt to an approved AI service, and the result waits as a draft for review. The service will likely be Cloudflare Workers AI or Amazon Bedrock, and either needs approval under NOAA's AI policy (open question 7). The model is still open (1 November) and is chosen by checking its output. Until then, and as the fallback, the synthesis screen takes NotebookLM's output by paste. See [The AI service](#the-ai-service). *Cloudflare Workers AI is tried first (Eric, 16 November), with its key in `wp-config.php` (saved on FireHouse → Settings first since Eric, 18 November) and a choice of models from US companies only (Eric, 16 November). It stays a trial until NOAA's AI policy approves it.* *Changed (19 November): Google's Gemini Enterprise Agent Platform, formerly Vertex AI, in its place, with GSL's IT services issuing the key; see The AI service.* *Changed (9 December, Eric): or Google's Gemini API, as an administrator picks.* |
 | Need counts | **Once per project** (28 October): a need mentioned several times in one project counts once. |
 | Link previews through Cloudflare | Found out during testing (see [Link previews](#page-titles-descriptions-and-link-previews)). |
 | AMS bridge | **Dropped** (Eric, 20 November). The plugin is the first FireHouse on GSL's sites; no static copy goes up for the WPO meeting or AMS (see [The AMS bridge](#the-ams-bridge)). |
@@ -768,6 +768,34 @@ dots. Only an administrator can cause two things this lets through (#92's review
 Google access token (`ya29.` and the rest) or the plugin's own sealed value pasted as the
 key is saved, and every run then says Google refused the key; and going back to 0.3.3
 leaves a saved `AQ.` key unused, with Settings saying the site has no key.*
+
+*Changed (9 December, Eric): Analyze results can use Google's Gemini API, the Gemini
+Developer API that AI Studio uses, as well as Agent Platform, for a site whose
+organization approves the one before the other. A real request with an `AQ.` key
+restricted to the Gemini API, sent as the plugin sends one, was answered there. An
+administrator picks the service on FireHouse →
+Settings, or `wp-config.php` sets `FIREHOUSE_GOOGLE_SERVICE` to `gemini-api`; a key
+saved before, or a site that names none, is Agent Platform's, and any other name counts
+as no key. Nothing falls back from one to the other, so the projects go only where
+someone chose to send them. The Gemini API takes the same request and gives the same
+reply, at `generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`,
+with no project ID (its key says the project). It offers Gemini 3.8 Flash and 3.5
+Flash-Lite; Gemini 4 Argon stays Agent Platform's, since the Gemini API sends it to 4
+Carbon from 15 December. What changes with it: Google may store or cache what's sent in
+any country, there's no choice of region; it uses what's sent to improve its products
+unless the project has billing on, so a site needs it on, since the survey form promises
+submitters their answers won't train a model; and Google's FedRAMP list doesn't include
+it, where it lists Agent Platform's generative AI as FedRAMP High. The approval (open
+question 7) and GSL's security review should know which service a site uses. A draft
+keeps the service it came from, for Made with. *Left as they are (its review, edge
+cases only an administrator meets): a refused save shows the saved service, not the one
+picked, and with nothing saved and `wp-config.php` naming the Gemini API the screen
+shows Agent Platform picked; a saved key that no longer opens gives way to
+`wp-config.php`'s, which may be for the other service (the status names the one in
+use); a switch between a run's start and its scheduled event sends it to the new
+service, where Gemini 4 Argon fails as a model the screen doesn't offer; a misspelt
+`FIREHOUSE_GOOGLE_SERVICE` counts as no key, with no message; and on a Gemini API site
+an Argon draft's note says to have the model draft it again.*
 
 - **The key** is a Cloudflare account ID and a token made from Cloudflare's "Workers
   AI" template, and the plugin sends them only to api.cloudflare.com. It was two
@@ -2448,7 +2476,8 @@ prompt change in #75, so that both run the same prompt (NotebookLM wasn't run in
 16 November model runs); and a key, which a site gets only once NOAA approves the
 service (open question 7). Before production, the first real Google key is checked on
 the US multi-region endpoint (README, Before this goes public); its shape was checked,
-and widened, on 9 December (#92). Most models' replies don't give the
+and widened, on 9 December (#92), and the plugin can use Google's Gemini API in Agent
+Platform's place (Eric, 9 December). Most models' replies don't give the
 entries behind each need, so the reviewer reads the projects a need names instead; the
 guide says so. Analyze results' part of the synthesis screen and the prompt on
 Settings, whose pull requests went to the AI service's reviewers, had the Section 508
@@ -2662,7 +2691,8 @@ Phases 6–7.
    tried first, with models from US companies only (Eric, 16 November); approval
    still decides whether a site uses it.* *Since 19 November, Google's Gemini
    Enterprise Agent Platform, formerly Vertex AI, with Google's Gemini models; approval
-   still decides.*
+   still decides.* *Since 9 December (Eric), Google's Gemini API too, picked in
+   place of Agent Platform on FireHouse → Settings; approval still decides which.*
 
 **For the team**
 
