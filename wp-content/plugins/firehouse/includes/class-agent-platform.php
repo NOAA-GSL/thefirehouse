@@ -155,9 +155,11 @@ final class Agent_Platform {
 	/**
 	 * Whether a value is shaped like a Google API key: letters, digits, dots, hyphens and
 	 * underscores, so it can't add to the header. Google's older keys are 39 characters
-	 * and start "AIza". Those bound to a service account, as AI Studio and express mode
-	 * have made since May 2026, start "AQ." (refused here until 9 December, reported by
-	 * Eric). Google doesn't publish either shape, so any from 30 to 200 is taken.
+	 * and start "AIza" (its example in "Manage API keys"). Its "authorization keys",
+	 * bound to a service account, which AI Studio has made since 28 May 2026 (its "API
+	 * keys" page), start "AQ.": Google's pages don't say so, but GSL's key does, which
+	 * was refused here until 9 December (reported by Eric). Google publishes neither
+	 * shape's length, so any from 30 to 200 is taken.
 	 *
 	 * @param mixed $key The value.
 	 */
