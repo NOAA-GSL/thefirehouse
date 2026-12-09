@@ -339,6 +339,10 @@ terms and privacy policies are above.
 == Changelog ==
 
 = Unreleased =
+* FireHouse → Settings takes a Google API key bound to a service account, which starts
+  "AQ." and has a dot. It refused one before: the key could only be 30 to 100
+  letters, digits, hyphens and underscores, the shape of Google's older keys. It can
+  now be 30 to 200 of those, or dots.
 * A topic's Publish box no longer offers its Status, Visibility and date settings, and
   says instead that the topic area is always published and public. A topic stays
   published whatever a save sends, so choosing a draft, pending review or private

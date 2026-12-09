@@ -140,8 +140,11 @@ final class AgentPlatformTest extends WordPressTestCase {
 		foreach ( array( 'abcde', 'Firehouse-test', '1firehouse', 'firehouse-', 'fire/house/x', 'example.com:project', 'a234567890123456789012345678901', '', null ) as $project ) {
 			$this->assertFalse( Agent_Platform::project_shaped( $project ), var_export( $project, true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- The failing value, in the message.
 		}
-		$this->assertTrue( Agent_Platform::key_shaped( self::API_KEY ) );
-		foreach ( array( 'fake-short', self::API_KEY . ' ', self::API_KEY . "\n", '{"type": "service_account"}', str_repeat( 'a', 101 ), null ) as $key ) {
+		// A key bound to a service account has a dot ("AQ." and the rest).
+		foreach ( array( self::API_KEY, 'fake.key-with-a-dot_0123456789abcdefghij', str_repeat( 'a', 200 ) ) as $key ) {
+			$this->assertTrue( Agent_Platform::key_shaped( $key ), $key );
+		}
+		foreach ( array( 'fake-short', self::API_KEY . ' ', self::API_KEY . "\n", self::API_KEY . "\r\nX: y", '{"type": "service_account"}', 'fake-key/with+other:characters_0123456789', str_repeat( 'a', 201 ), null ) as $key ) {
 			$this->assertFalse( Agent_Platform::key_shaped( $key ), var_export( $key, true ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- The failing value, in the message.
 		}
 	}

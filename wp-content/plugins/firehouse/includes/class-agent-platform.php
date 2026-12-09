@@ -153,14 +153,16 @@ final class Agent_Platform {
 	}
 
 	/**
-	 * Whether a value is shaped like a Google API key: letters, digits, hyphens and
-	 * underscores, so it can't add to the header. Google's are 39 characters; any from 30
-	 * to 100 is taken, in case that changes.
+	 * Whether a value is shaped like a Google API key: letters, digits, dots, hyphens and
+	 * underscores, so it can't add to the header. Google's older keys are 39 characters
+	 * and start "AIza". Those bound to a service account, as AI Studio and express mode
+	 * have made since May 2026, start "AQ." (refused here until 9 December, reported by
+	 * Eric). Google doesn't publish either shape, so any from 30 to 200 is taken.
 	 *
 	 * @param mixed $key The value.
 	 */
 	public static function key_shaped( mixed $key ): bool {
-		return is_string( $key ) && 1 === preg_match( '/\A[A-Za-z0-9_-]{30,100}\z/', $key );
+		return is_string( $key ) && 1 === preg_match( '/\A[A-Za-z0-9._-]{30,200}\z/', $key );
 	}
 
 	/**

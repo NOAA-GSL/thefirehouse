@@ -424,10 +424,12 @@ overrides are isolated so a re-sync doesn't lose them.
         account's narrow role and a project that holds nothing else are what limit the
         harm: GSL's security review should know. Once the key is taken,
         Site Health's Outside services check names aiplatform.us.rep.googleapis.com;
-        a key in the wrong shape counts as none, with no message. Check the first real
-        key against the plugin's shape for one (30 to 100 letters, digits, `-` and
-        `_`), and that it works on the US multi-region endpoint, before the version
-        goes to the security review: no Google page says either.
+        a key in the wrong shape counts as none, with no message. The first real key
+        didn't fit the plugin's first shape for one (30 to 100 letters, digits, `-` and
+        `_`): a key bound to a service account starts `AQ.` (9 December), so the shape
+        is now 30 to 200 letters, digits, `.`, `-` and `_`. Check that the key works on
+        the US multi-region endpoint before the version goes to the security review: no
+        Google page says so.
       - **The server:** aiplatform.us.rep.googleapis.com reachable from it, and
         WP-Cron running often enough that a run starts within half an hour (a run that
         hasn't is recorded as failed; a system cron every quarter of an hour does). The
@@ -1108,8 +1110,8 @@ nothing from the database. Each class's docblock has the detail; this is the map
   and Site Health's Google API key check say so. Either way the API key is never in a
   screen, a message, a log or an address (the screen shows only the project ID), and
   refused unless shaped like Google's (a project ID of 6 to 30 lower-case letters,
-  digits and `-`, starting with a letter; an API key of 30 to 100 letters, digits,
-  `-` and `_`), so neither can add to the address or the header. A key shaped
+  digits and `-`, starting with a letter; an API key of 30 to 200 letters, digits,
+  `.`, `-` and `_`), so neither can add to the address or the header. A key shaped
   otherwise counts as none: the screens show no Analyze results, with no message, and
   Site Health's Outside services check doesn't name Agent Platform's host. Updating
   to Installer revision 4 deletes the Workers AI key 0.3.1 kept

@@ -761,7 +761,10 @@ keys in production, and its default organization policy blocks binding a key to 
 service account; both are for GSL's IT services and the security review. Which model
 starts is to be settled by the team's comparison once a site has the key. The Workers
 AI notes below record the
-trial.*
+trial.* *Changed (9 December): the first real key, bound to a service account, started
+`AQ.` and has a dot, and FireHouse → Settings refused it (reported by Eric). The key may
+now be 30 to 200 letters, digits, dots, hyphens and underscores, not 30 to 100 without
+dots.*
 
 - **The key** is a Cloudflare account ID and a token made from Cloudflare's "Workers
   AI" template, and the plugin sends them only to api.cloudflare.com. It was two
