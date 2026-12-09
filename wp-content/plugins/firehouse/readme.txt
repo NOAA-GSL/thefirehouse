@@ -3,7 +3,7 @@ Tags: research, social science, fire weather, wildfire, science communication
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.3.3
+Stable tag: 0.3.4
 License: Apache-2.0
 License URI: https://www.apache.org/licenses/LICENSE-2.0
 
@@ -338,7 +338,9 @@ terms and privacy policies are above.
 
 == Changelog ==
 
-= Unreleased =
+= 0.3.4 =
+0.3.3 and the changes below, set as 0.3.4 on 9 December (Eric) for GSL's test site.
+Its GitHub release stays a draft until it has passed GSL's security review.
 * FireHouse → Settings, and FIREHOUSE_GOOGLE_API_KEY in wp-config.php, take a Google
   API key bound to a service account, which starts "AQ." and has a dot. Settings
   refused one before, and wp-config.php's counted as no key, with no message: the key
