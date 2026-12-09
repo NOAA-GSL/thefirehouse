@@ -339,8 +339,8 @@ terms and privacy policies are above.
 == Changelog ==
 
 = 0.3.4 =
-0.3.3 and the changes below, made on 9 December (Eric) to put them on GSL's test
-site.
+0.3.3 and the changes below, set as 0.3.4 on 9 December (Eric) for GSL's test site.
+Its GitHub release stays a draft until it has passed GSL's security review.
 * FireHouse → Settings, and FIREHOUSE_GOOGLE_API_KEY in wp-config.php, take a Google
   API key bound to a service account, which starts "AQ." and has a dot. Settings
   refused one before, and wp-config.php's counted as no key, with no message: the key

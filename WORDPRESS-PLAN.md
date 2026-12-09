@@ -2487,8 +2487,8 @@ Phase 8's screen-reader audit covers them too.*
   a caption and the explorer's whole summaries (#89). 0.3.3's release is published
   (Eric, 7 December), and 0.3.0's, 0.3.1's and 0.3.2's stay unpublished. 0.3.4
   followed on 9 December (Eric), for GSL's test site, to carry the topic's Publish box
-  that says it's always published (#91) and the Google API key that starts `AQ.`
-  (#92).*
+  that says it's always published (#91) and Settings taking a Google API key that
+  starts `AQ.` (#92). Its release stays a draft until the security review passes it.*
 - A runbook for editors and for administrators, including how to remove a project
   for good (trash, then Delete Permanently, which takes its fields and revisions
   with it). *Started 16 November, ahead of the phase at Eric's request, as the
