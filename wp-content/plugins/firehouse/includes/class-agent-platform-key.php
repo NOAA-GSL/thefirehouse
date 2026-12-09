@@ -175,7 +175,7 @@ final class Agent_Platform_Key {
 		}
 		if ( '' !== $typed ) {
 			if ( ! Agent_Platform::key_shaped( $typed ) ) {
-				$problems['key'] = __( 'The API key has to be 30 to 100 letters, digits, hyphens and underscores, as Google gives it. A service account’s JSON key file won’t do: it has to be an API key.', 'firehouse' );
+				$problems['key'] = __( 'The API key has to be 30 to 200 letters, digits, dots, hyphens and underscores, as Google gives it. A service account’s JSON key file won’t do: it has to be an API key.', 'firehouse' );
 			} elseif ( ! self::salts_in_config() ) {
 				$problems['key'] = __( 'This site’s wp-config.php doesn’t set its own AUTH_KEY and AUTH_SALT, so WordPress keeps them in the database, where a copy of it would unlock the API key. Ask whoever runs the server to set them, or to put the key in wp-config.php instead.', 'firehouse' );
 			} else {

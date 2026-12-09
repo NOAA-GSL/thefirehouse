@@ -153,14 +153,19 @@ final class Agent_Platform {
 	}
 
 	/**
-	 * Whether a value is shaped like a Google API key: letters, digits, hyphens and
-	 * underscores, so it can't add to the header. Google's are 39 characters; any from 30
-	 * to 100 is taken, in case that changes.
+	 * Whether a value is shaped like a Google API key: letters, digits, dots, hyphens and
+	 * underscores, so it can't add to the header. Google Cloud's "Manage API keys" gives
+	 * one example, 39 characters starting "AIza", and calls API keys bound to a service
+	 * account "authorization keys" (AI Studio's "Using Gemini API keys" has made only those
+	 * since 28 May 2026). GSL's, from its own Cloud project, is one and starts "AQ.",
+	 * which was refused here until 9 December (reported by Eric). No Google page gives the
+	 * "AQ." prefix, though a Gemini forum thread does, or either shape's length, so any
+	 * from 30 to 200 is taken.
 	 *
 	 * @param mixed $key The value.
 	 */
 	public static function key_shaped( mixed $key ): bool {
-		return is_string( $key ) && 1 === preg_match( '/\A[A-Za-z0-9_-]{30,100}\z/', $key );
+		return is_string( $key ) && 1 === preg_match( '/\A[A-Za-z0-9._-]{30,200}\z/', $key );
 	}
 
 	/**
