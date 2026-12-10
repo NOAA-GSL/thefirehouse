@@ -321,7 +321,7 @@ overrides are isolated so a re-sync doesn't lose them.
       - the need cards' names for screen readers: "Need and recommendation —
         scrollable" for a recommendation alone, and the same name for every card
         without a lead.
-- [ ] **Bring in the team's synthesis prompt.** Their "FireHouse Prompt (Final)", which
+- [x] **Bring in the team's synthesis prompt.** Their "FireHouse Prompt (Final)", which
       Stephanie describes as being in their Gemini notebook, orders needs by project
       count with that tie-break. It assigns an entry that spans several topic areas by
       a fixed hierarchy: governance, then warnings, then forecasts, then observations.
@@ -341,7 +341,10 @@ overrides are isolated so a re-sync doesn't lose them.
       prompt orders them that way; the current one, which ranks by importance, doesn't.
       The plugin's own prompt, `shared/synthesis-prompt.txt`, changes with it: a test
       holds it to the one in `notebooklm/README.md`, so Analyze results and NotebookLM
-      are compared on the same words.
+      are compared on the same words. *Brought in 17 November, with the source's new
+      title: the team's prompt, adapted in five places so it reads the source and gives
+      the screen's JSON (`notebooklm/README.md`, "Prompt changes"). Stephanie and
+      Emily approved those five, as Eric reported on 10 December.*
 - [ ] **Review the topic-area `covers` copy** in `topics.json` — the bullet list in
       the callout, and now the only area copy on `/topics/…`. The longer `intro`
       paragraphs are no longer rendered (September 2026 review) but are kept in the

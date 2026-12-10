@@ -338,6 +338,12 @@ terms and privacy policies are above.
 
 == Changelog ==
 
+= Unreleased =
+* The synthesis prompt, the plugin's own and NotebookLM's, is the FireHouse team's:
+  each need in one topic area, ranked by project count, as a sentence that starts
+  with what to do, with a table of the needs before the JSON. The NotebookLM source's
+  title is spelled "The FireHouse".
+
 = 0.3.4 =
 0.3.3 and the changes below, set as 0.3.4 on 9 December (Eric) for GSL's test site.
 Its GitHub release stays a draft until it has passed GSL's security review.
