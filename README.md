@@ -1,8 +1,12 @@
 # The Firehouse
 
-Public-facing hub for NOAA/GSL fire weather social science needs and findings.
-React + TypeScript + Vite, built against the Firehouse design system and the
-July 2026 creative brief.
+Public-facing hub for NOAA/GSL fire weather social science needs and findings. It goes
+on GSL's WordPress sites as a plugin, in `wp-content/plugins/firehouse/` (see
+[The WordPress plugin](#the-wordpress-plugin); `WORDPRESS-PLAN.md` has the plan and the
+decisions behind it). The React + TypeScript + Vite site in `src/`, built against the
+Firehouse design system and the July 2026 creative brief, came first. It isn't hosted:
+the plugin's stylesheets and assets are generated from it, and its pages are the
+reference the plugin is checked against.
 
 The site and the plugin print the name as **FireHouse** (Stephanie and Emily's
 decision, relayed by Eric, 13 November); the code says `firehouse` and `Firehouse`,
@@ -48,6 +52,9 @@ the plugin's PHP tests run them too.
 ---
 
 ## What's here
+
+The React site's pages. The plugin serves the same pages under `/firehouse/`, and the
+survey form at `/firehouse/submit/`.
 
 | Route              | Status                                                                        |
 | ------------------ | ----------------------------------------------------------------------------- |
@@ -147,8 +154,8 @@ interface ContentAdapter {
 
 Three adapters ship: `local` (bundled JSON, the default), `sanity` (one GROQ query
 over the HTTP API), and `strapi` (v5 REST). Selected by `VITE_CMS` — see
-`.env.example`. Neither CMS adapter pulls in an SDK, so choosing between Sanity and
-Strapi later doesn't change the dependency tree.
+`.env.example`. Neither CMS adapter pulls in an SDK. WordPress took the CMS's place, so
+neither has run against a live backend.
 
 `src/content/types.ts` is the contract every adapter meets. `normalize.ts` runs on
 all of them: it rejects unknown topic keys and duplicate slugs loudly, and resolves
@@ -230,301 +237,135 @@ overrides are isolated so a re-sync doesn't lose them.
 
 ## Before this goes public
 
-- [x] **Point `submitFormUrl` at the survey** in `src/content/data/settings.json`: now
-      the FireHouse Google Form (Qualtrics is closed). Every submit CTA reads from it.
-- [x] **Replace the placeholder projects.** `projects.json` holds the eight projects
-      imported from the survey, all published.
-- [x] **Turn the gov banner and footer back on.**
-- [x] **Remove the citation generator.** The site isn't a permanent archive and pages
-      may be withdrawn, so project pages don't offer a citation.
-- [x] **Stop the topic pages scrolling sideways on phones.** `npm run reference` now
-      fails if any page is wider than the window, at 1280px, 390px or WCAG's 320px.
-- [ ] **Add the hero image.** `src/assets/imagery/fire-weather-hero.png` is missing —
-      it's a binary asset in the design project and couldn't come across the
-      design-sync API, which returns text. Drop the file in that directory and it's
-      picked up automatically; until then the hero renders a gradient stand-in. See
-      `src/assets/imagery/README.md`. The plugin's hero shows the same gradient and has
-      no photo either. Stephanie and Emily choose between the two (Eric, 20 November).
-- [ ] **Rerun and review the "top needs" synthesis** in `topicSummaries.json`. The
-      draft on the site was made from four of the eight published projects, with every
-      need traced to the survey entries it counts in
-      `notebooklm/draft-synthesis-2026-09-17.md`. Nothing is reviewed yet, so the site
-      labels it a draft on every surface that shows it. Stephanie and Emily reran it
-      across all eight on 27 October with their own prompt (see the next items); its
-      reviewed table replaces the draft, with `reviewedBy` set to clear the label. The draft also counts some needs more than once
-      per project, so four of its "Project count" figures exceed the projects listed
-      under them (`src/content/synthesis.test.ts` pins the four). The rerun has to
-      replace it before any copy goes up, the test site's included. The reviewed
-      table is transcribed word for word to the prompt's JSON in
-      `notebooklm/reviewed-synthesis-2026-10-27.json` (16 November), and the Research
-      Synthesist has checked it against the projects; that check goes to Stephanie and
-      Emily. They decide on it and mark it reviewed on FireHouse → Synthesis (Eric, 16
-      November). For this site, the same needs, with each topic's `updatedAt`,
-      `sourceCount`, `model` and `reviewedBy` added, replace the draft here.
-- [x] **Set up `gsl.firehouse@noaa.gov`.** Since 2 November the About page gives it as
-      the team's address in place of Stephanie's and Emily's own, so it has to receive
-      mail before any build is deployed, the test site included. Requested from GSL's
-      help desk on 2 November; Eric reported it working the same afternoon.
-- [ ] **Clear the disclaimer** that ends every page (`disclaimer` in `settings.json`).
-      Asked whether its wording works, Stephanie and Emily answered "Yes - disclaimer
-      for Landing Page, About Page, Project Pages" on 3 November. It speaks for NOAA, so it goes
-      through clearance before gsl.noaa.gov.
-- [ ] **Finish the 3 November wording round.** Stephanie and Emily answered on 3
-      November, in one reply signed by both. On 6 November Stephanie, relayed by Eric,
-      answered the ranking question, saying the About page should say "something
-      like": "Order of the top 5 needs is determined by project count; in the event of a tie, the need with broader interagency or multi-regional applicability is prioritized." The About page's second process step now carries it, with "The"
-      added. Eric confirmed on 6 November that this is the approved wording: the
-      sentence is Stephanie's own, given for that page. Still open, for when they
-      review the pages:
-      - the last of the three lines that said "how often" or "frequency": "with how
-        often each one came up" (`landing.json`). In her review of the preview on 11
-        November Emily changed the other two, to "ranked by project count" (`about.json`)
-        and "ranked by prevalence across projects" (written into `LandingPage.tsx`, and
-        separately into the plugin's `includes/class-landing-page.php`: change both,
-        since no test keeps them the same). Wording from `landing.json` and `about.json`
-        also lives in each imported site's landing and About pages, which a later import
-        leaves as they are and an editor changes in the block editor. Her review also
-        changed "AI" to "SI", as Executive Order 14434 requires of federal sites
-        ("Super Intelligence" and "SI" in place of "artificial intelligence" and "AI").
-        On 16 November Eric chose how: the note says "Drafted with Super Intelligence
-        (SI) across …", "Where these needs come from" says the projects are read
-        together "with Super Intelligence (SI)" and, citing the order, that it means the
-        same as artificial intelligence, as the topic pages also say beside the note;
-        the project pages say the needs in the topic areas "are drafted with Super
-        Intelligence (SI)". None of these names the tool while the service is undecided;
-        the survey form's notice does, as the Google Form's did (see the survey form's
-        wording, below). Stephanie and Emily to confirm the wording. It is
-        the synthesis's disclosure, so it goes through clearance with the reviewed
-        synthesis before gsl.noaa.gov;
-      - whether the synthesis needs its own line saying whose it is;
-      - the explorer's "Update results" button, which only the plugin has: without
-        JavaScript it sends the search and filters. The Science Communicator suggests
-        keeping the label, with "Apply filters" as the alternative;
-      - the explorer's search hint, for screen readers: without JavaScript it is
-        "Searches titles, authors, abstracts, and findings.", without the site's
-        "Results update as you type. Press Escape to clear." The Science Communicator
-        offers "Press Enter to search." in its place, and, on both sites, naming what
-        the search covers in the site's own words (organizations, takeaways, methods,
-        end-user needs and recommendations).
-- [ ] **Settle the rest of the wording Phases 4 and 5 left open,** when Stephanie
-      and Emily review those pages (the explorer's button and search hint are in the
-      item above). The words are the same on both sites:
-      - the phase and status pills in the quick look, and the phase pills on the
-        explorer's tiles, which a screen reader hears as a run of words ("Before
-        During Published"): a visually hidden "Fire phases:" and "Status:" would need
-        their wording;
-      - the coverage map's hint, "Select a GACC on the map or in the list to see the
-        research filed there.", and its "Not on the map" heading, which speak of a
-        map that a visitor without JavaScript doesn't get on the plugin's page (the
-        site shows nothing at all without it). "Not on the map" also names a group in
-        the explorer's region filter, where no map is shown;
-      - the need cards' names for screen readers: "Need and recommendation —
-        scrollable" for a recommendation alone, and the same name for every card
-        without a lead.
-- [x] **Bring in the team's synthesis prompt.** Their "FireHouse Prompt (Final)", which
-      Stephanie describes as being in their Gemini notebook, orders needs by project
-      count with that tie-break. It assigns an entry that spans several topic areas by
-      a fixed hierarchy: governance, then warnings, then forecasts, then observations.
-      The prompt in `notebooklm/README.md` differs: it ranks by importance and lets an
-      entry count in several areas. The team's full text replaces it, through the
-      Prompt Engineer, after old and new are run on the same projects (CLAUDE.md). It
-      has to keep, or come with updates to, what other docs and code rely on: the JSON
-      shape in `notebooklm/README.md` and `Synthesis::check()`, and the once-per-project
-      count in the plan. The
-      plan's "Need counts" row then records the hierarchy too. In the same change the
-      source document's title becomes "The FireHouse — collected project findings"
-      (Eric, 16 November), in `scripts/notebooklm-source.mjs`,
-      `domain/class-notebook-source.php` and `shared/cases/notebooklm-source.json`,
-      whose `expected` is regenerated from the script. The plugin's synthesis check
-      (`Synthesis::check()`, `domain/class-synthesis.php`) reads the prompt's JSON and
-      refuses an area whose needs don't run by project count, highest first. The team's
-      prompt orders them that way; the current one, which ranks by importance, doesn't.
-      The plugin's own prompt, `shared/synthesis-prompt.txt`, changes with it: a test
-      holds it to the one in `notebooklm/README.md`, so Analyze results and NotebookLM
-      are compared on the same words. *Brought in 17 November, with the source's new
-      title: the team's prompt, adapted in five places so it reads the source and gives
-      the screen's JSON (`notebooklm/README.md`, "Prompt changes"). Stephanie and
-      Emily approved those five, as Eric reported on 10 December.*
-- [ ] **Review the topic-area `covers` copy** in `topics.json` — the bullet list in
-      the callout, and now the only area copy on `/topics/…`. The longer `intro`
-      paragraphs are no longer rendered (September 2026 review) but are kept in the
-      data. Stephanie or Emily should own the wording.
-- [ ] **Confirm the page titles and link-preview text** with Stephanie and Emily. The
-      titles are the site's: "{page} — The FireHouse", and the landing page's "The
-      FireHouse — Fire Weather Social Science Hub". The explorer's title follows its
-      link label, "Explore Projects", where the React site's title says "Explore
-      projects". The description, preview text and image alt text in
-      `index.html` are repeated by the plugin (`includes/class-head.php`), and the alt
-      text describes the hub, not the image. Record who confirmed what text, and when.
-- [x] ~~**Build with the right variables** for each copy (see [Hosting](#hosting)), so
-      `og:image` is emitted and the test-site copy isn't indexed.~~ Not needed: the
-      bridge is dropped (Eric, 20 November), so no static copy goes up.
-- [ ] **Confirm the survey form's wording** with Stephanie and Emily, then send it
-      through clearance before gsl.noaa.gov (CLAUDE.md). The notice, the no-IRB thanks
-      and the questions are the Google Form's (`survey/class-questions.php`), with "AI"
-      made "SI" (Executive Order 14434) and the three list questions reworded for one
-      box per entry. The rest is the plugin's own: each private question's line saying
-      who sees the answer (for the privacy review too), the thanks, the closed page and
-      the error messages (`survey/`). The SI disclosure still names the tool ("Google
-      Gemini within a secure NOAA Gemini / NotebookLM workspace"), which the plan
-      expects to name the approved service instead (plan open question 7). A question's
-      wording and help can be changed under FireHouse → Settings; everything else is in
-      code.
-- [ ] **Open the survey form only once it's cleared:** the privacy review, the
-      written Paperwork Reduction Act answer (plan open questions 12 and 14), and GSL's
-      security review of the release that carries it. Then tick Accept submissions
-      under FireHouse → Settings, which makes the Submit page.
-- [ ] **Set the Cloudflare rate-limit rule** on POSTs to `/firehouse/submit/` on each
-      site, before its form opens: it limits repeat submissions, so the plugin keeps
-      nothing about visitors (Eric, 16 November). The plugin takes a submission at
-      that exact address only. Adding or removing an entry's box is a POST to the
-      same address, and a researcher filling in every box can send 20 or more in one
-      sitting, so the limit has to allow that. Each submission saved costs a draft,
-      one email to the team mailbox, and up to ten seconds of DOI lookups in a
-      scheduled event.
-- [ ] **Check the survey form's background work on each site** before its form opens:
-      that WP-Cron runs (WordPress's own, or a system cron if `DISABLE_WP_CRON` is
-      set), or a draft's DOIs are never looked up; that the server can reach doi.org,
-      api.crossref.org and data.crosscite.org; that the site's mail reaches
-      gsl.firehouse@noaa.gov; and, on a local copy or the test site, whether the team
-      wants its test submissions emailed (the `firehouse_survey_notify` filter, set to
-      "" in a must-use plugin, stops them). Also confirm the site's address doesn't
-      come from the request's Host header, since the email's links use it. Tools →
-      Site Health's FireHouse checks cover the hosts, the test site's search-engine
-      setting (with `WP_ENVIRONMENT_TYPE` set to `staging` there, so the check knows
-      it's not production) and whether a cache keeps FireHouse's pages; WordPress's
-      own checks there cover WP-Cron.
+What's still open before FireHouse goes up on gsl.noaa.gov. Finished items come off
+the list; git history and `WORDPRESS-PLAN.md` keep what was done and when.
+
+### Waiting on Stephanie and Emily, or on clearance
+
+Record who confirmed what text, and when, for each.
+
+- [ ] **The synthesis.** The draft in `topicSummaries.json`, which the seed bundle
+      imports, was made from four of the eight projects and counts some needs more
+      than once per project (`src/content/synthesis.test.ts` pins the four), so every
+      page that shows it labels it a draft. Stephanie and Emily's 27 October rerun,
+      transcribed word for word in `notebooklm/reviewed-synthesis-2026-10-27.json`
+      and checked against the projects by the Research Synthesist, replaces it: they
+      mark it reviewed on FireHouse → Synthesis. It has to replace the draft before
+      any copy goes up.
+- [ ] **Wording still open.** The words are the same on both sites. Wording from
+      `landing.json` and `about.json` also lives in each imported site's landing and
+      About pages: change it there too, in the block editor.
+      - "with how often each one came up" (`landing.json`), the last of the three
+        "how often" lines. Emily changed the other two on 11 November; one of them,
+        "ranked by prevalence across projects", is in both `LandingPage.tsx` and the
+        plugin's `includes/class-landing-page.php`, and no test keeps them the same.
+      - The "Super Intelligence (SI)" wording Executive Order 14434 requires, as Eric
+        chose it on 16 November, on the synthesis note, "Where these needs come from",
+        the topic pages and the project pages.
+      - Whether the synthesis needs its own line saying whose it is.
+      - The explorer's "Update results" button (or "Apply filters"), which only the
+        plugin has, and its search hint without JavaScript.
+      - Hidden "Fire phases:" and "Status:" labels for the pills in the quick look and
+        on the explorer's tiles, which a screen reader hears as a run of words.
+      - The coverage map's hint and its "Not on the map" heading, which speak of a map
+        a visitor without JavaScript doesn't get.
+      - The need cards' names for screen readers.
+      - The topic areas' `covers` lists in `topics.json`.
+      - The page titles, descriptions and link-preview text, in `index.html` and
+        repeated in the plugin's `includes/class-head.php`.
+- [ ] **The survey form's wording** (`survey/class-questions.php` and the rest of
+      `survey/`). Its SI notice still names "Google Gemini within a secure NOAA Gemini /
+      NotebookLM workspace"; it should name the approved service (plan open question
+      7). A question's wording and help can be changed on FireHouse → Settings.
+- [ ] **Clearance before gsl.noaa.gov** for what speaks for NOAA: the disclaimer that
+      ends every page (wording approved by Stephanie and Emily on 3 November), the
+      reviewed synthesis with its SI disclosure, and the survey form's wording.
+- [ ] **The hero image.** Both sites show a gradient where the design has a photograph
+      (`src/assets/imagery/README.md`); Stephanie and Emily choose between the two
+      (Eric, 20 November).
+- [ ] **Photos and biographies.** Record that Stephanie and Emily agree to theirs
+      appearing on gsl.noaa.gov (`src/assets/people/README.md`); that they supplied the
+      photos isn't a recorded agreement.
+- [ ] **Open the survey form only once it's cleared:** the privacy review, the written
+      Paperwork Reduction Act answer (plan open questions 12 and 14), and GSL's security
+      review of the release that carries it. Then tick Accept submissions on FireHouse →
+      Settings, which makes the Submit page.
+
+### On each site, before it goes live
+
+- [ ] **Upload the team's portraits before importing,** once their agreement above is
+      recorded: `stephanie-hoekstra.webp` and `emily-wells.webp` from
+      [`src/assets/people/`](src/assets/people/), not renamed, under Media → Add New
+      Media File. The import finds each by its Title, which WordPress sets to the file
+      name, so leave the Title as it is. The dry run names the image it found for each
+      person: check it's the right one before confirming, and afterwards that each photo
+      on `/firehouse/about/` sits under the right name. A portrait added later goes in
+      through the About page (the guide's "People and portraits").
+- [ ] **Set the Cloudflare rate-limit rule** on POSTs to `/firehouse/submit/` before the
+      form opens, so the plugin keeps nothing about visitors (Eric, 16 November). Adding
+      or removing an entry's box is a POST to the same address, and one researcher can
+      send 20 or more in a sitting, so the limit has to allow that.
+- [ ] **Check the survey form's background work** before the form opens: WP-Cron runs
+      (WordPress's own, or a system cron if `DISABLE_WP_CRON` is set); the server reaches
+      doi.org, api.crossref.org and data.crosscite.org; the site's mail reaches
+      gsl.firehouse@noaa.gov; and the site's address doesn't come from the request's
+      Host header, since the email's links use it. On a test or local site, the
+      `firehouse_survey_notify` filter set to "" in a must-use plugin stops test
+      submissions being emailed. Tools → Site Health's FireHouse checks cover the hosts,
+      the search-engine setting (set `WP_ENVIRONMENT_TYPE` to `staging` on the test site)
+      and page caching.
 - [ ] **Give a site Analyze results' key only once the service is approved for it**
-      (plan open question 7). Until then it has none, and its synthesis screen offers
-      only the paste.
-      - **Before the key:** the survey form's notice, which names only Gemini and
-        NotebookLM as the tools the team uses on submissions, is reworded to name the
-        approved service too, through Stephanie and Emily and then clearance.
-      - **The key:** GSL's IT services issue it from a GSL Google Cloud project: the
-        project ID, and an API key from that project, restricted to the Agent Platform
-        API (`aiplatform.googleapis.com`) and bound to a service account whose role
-        holds only `aiplatform.endpoints.predict`, in a project that holds nothing else.
-        The Agent Platform User role (`roles/aiplatform.user`) works too, but would let
-        a leaked key also run training jobs, export datasets and deploy endpoints,
-        billed to the project. Google's default organization
-        policy blocks binding an API key to a service account
+      (plan open question 7); until then its synthesis screen offers only the paste.
+      Before the key, the survey form's notice names the service (above).
+      - **The key:** the guide's "Installing and updating the plugin" says what to ask
+        GSL's IT services for and how to save it. Or, where someone can edit it,
+        `wp-config.php` sets `FIREHOUSE_GOOGLE_PROJECT` and `FIREHOUSE_GOOGLE_API_KEY`;
+        a key saved in Settings comes first (Eric, 18 November). Never put it in the
+        repository or a chat. GSL's key worked on the US multi-region endpoint on 9
+        December (Gemini 3.8 Flash, eight projects, about two minutes).
+      - **For GSL's security review:** Google's default organization policy blocks
+        binding an API key to a service account
         (`iam.managed.disableServiceAccountApiKeyCreation`), so the project has to allow
-        it. Google advises Application Default Credentials rather than API keys in
-        production; the plugin can only send a key, so GSL's security review should
-        weigh that. An administrator saves them on
-        FireHouse → Settings, under Google API key; or, where someone can edit it, the
-        site's `wp-config.php` sets the constants `FIREHOUSE_GOOGLE_PROJECT` and
-        `FIREHOUSE_GOOGLE_API_KEY`. The one saved in Settings comes first (Eric, 18
-        November). There the API key is sealed with the site's `AUTH_KEY` and
-        `AUTH_SALT`, which the screen requires `wp-config.php` to set, so a copy of
-        the database alone doesn't give it away; changing those salts leaves it
-        unreadable until it's typed again, which Site Health's Google API key check
-        says. Never put the API key in the repository or a chat; if it's exposed, have
-        it deleted in the project and a new one made. Any other plugin on the site can
-        see the API key in WordPress's HTTP hooks (`http_request_args`,
-        `http_api_debug`), as it can any request's headers, and any code running on the
-        site can open the sealed copy, as it can read a constant, so the service
-        account's narrow role and a project that holds nothing else are what limit the
-        harm: GSL's security review should know. Once the key is taken,
-        Site Health's Outside services check names aiplatform.us.rep.googleapis.com;
-        a key in the wrong shape counts as none, with no message. The first real key
-        didn't fit the plugin's first shape for one (30 to 100 letters, digits, `-` and
-        `_`): GSL's key, bound to a service account, starts `AQ.` (Eric, 9 December), so
-        the shape is now 30 to 200 letters, digits, `.`, `-` and `_` (#92). Check that the key works on
-        the US multi-region endpoint before the version goes to the security review: no
-        Google page says so.
-      - **The server:** aiplatform.us.rep.googleapis.com reachable from it, and
-        WP-Cron running often enough that a run starts within half an hour (a run that
-        hasn't is recorded as failed; a system cron every quarter of an hour does). The
-        run waits up to five minutes for the model inside that scheduled request, so
-        whatever limits the request's time where WP-Cron runs it through `wp-cron.php`
-        (such as PHP-FPM's `request_terminate_timeout`, or the web server's own timeout)
-        must allow that. PHP's `max_execution_time` doesn't count the wait on Linux, and
-        a system cron that runs WP-CLI (`wp cron event run --due-now`) has no such
-        limit.
-      - **The Google Cloud project:** the Agent Platform API enabled, the models the
-        screen offers available to it on the US multi-region, and a budget alert, with a
-        cap if it can have one, since an editor can start run after run, each sending
-        every published project.
-      - **The old key:** 0.3.1's Cloudflare Workers AI token isn't used any more, and
-        updating deletes the copy saved on FireHouse → Settings, but not the token:
-        delete it in Cloudflare's dashboard, and take `FIREHOUSE_WORKERS_AI_ACCOUNT` and
+        it; Google advises Application Default Credentials over API keys in production,
+        and the plugin can only send a key. Any plugin on the site can see the key in
+        WordPress's HTTP hooks, and any code there can open the sealed copy, so the
+        service account's narrow role, in a project that holds nothing else, is what
+        limits the harm.
+      - **The server:** reaches aiplatform.us.rep.googleapis.com, and runs WP-Cron often
+        enough that a run starts within half an hour (a system cron every quarter of an
+        hour does). A run waits up to five minutes for the model inside that scheduled
+        request, so whatever limits the request's time through `wp-cron.php` (PHP-FPM's
+        `request_terminate_timeout`, or the web server's timeout) must allow that; a
+        system cron running `wp cron event run --due-now` has no such limit.
+      - **The Google Cloud project:** the Agent Platform API on, the screen's models
+        available to it on the US multi-region, and a budget alert, with a cap if it can
+        have one, since an editor can start run after run.
+      - **The old key:** 0.3.1's Cloudflare Workers AI token isn't used any more. Delete
+        it in Cloudflare's dashboard, and take `FIREHOUSE_WORKERS_AI_ACCOUNT` and
         `FIREHOUSE_WORKERS_AI_TOKEN` out of any `wp-config.php` or `.env` that set them.
-- [ ] **Check that deleting a transient reports whether it deleted one** on each
-      WordPress site the plugin runs on, with whatever object cache it has. The
-      synthesis screen's Mark reviewed relies on it to publish a check once
-      (`Synthesis_Screen::publish()`). On each site,
+- [ ] **Check that deleting a transient reports whether it deleted one,** with the site's
+      object cache. Mark reviewed relies on it to publish a check once
+      (`Synthesis_Screen::publish()`):
       `wp eval 'set_transient( "fh_check", 1, 60 ); var_dump( delete_transient( "fh_check" ), delete_transient( "fh_check" ) );'`
-      must print `bool(true) bool(false)`. If the second is true too, two clicks at once
-      could both publish: hold the release.
-- [x] ~~**Confirm the SPA fallback with Matt** — which of `.htaccess` / `_redirects` /
-      `404.html` actually applies on GSL's host, and drop the two that don't.~~ Not
-      needed: the bridge is dropped (Eric, 20 November). The three files retire with
-      the React app's static-hosting files at cutover (plan, Phase 8).
-- [x] ~~**Decide on a sitemap.** Under `/firehouse/`, `public/robots.txt` isn't at the
-      site's root, so crawlers never read it, and a `Sitemap:` line there does
-      nothing. A `sitemap.xml` of the project pages would have to be listed in GSL's
-      own `robots.txt` or submitted to search engines directly.~~ Not needed: with the
-      bridge dropped (Eric, 20 November), the plugin's pages are the first on GSL's
-      sites, and WordPress's own sitemap (`/wp-sitemap.xml`) already lists the project
-      and topic pages and the FireHouse page tree.
-- [x] **Self-host the fonts.** Some agencies prohibit third-party CDN calls.
-      Archivo and Public Sans now come from the site itself: Google's own files,
-      saved in the plugin's `assets/fonts/` and loaded from `assets/css/fonts.css`
-      (see The WordPress plugin, below).
-- [ ] **Ask GSL for a `wp_body_open()` hook** in its theme. Firehouse's skip link then
-      moves before the theme's header; until then it sits at the top of the Firehouse
-      area, after the header's links (plan, Phase 3). Eric, as GSL's web team, agreed on
-      20 November. The theme gets the hook, and FireHouse prints its skip link there
-      when the theme fires it, or where it is now when it doesn't. This box is ticked
-      once both changes are in.
-- [ ] **Record that Stephanie and Emily agree** to their photos and biographies
-      appearing publicly on gsl.noaa.gov: who confirmed, what they agreed to, and when.
-      `src/assets/people/README.md` asks for this before the page goes live; that they
-      supplied the photos isn't a recorded agreement.
-- [ ] **Upload the team's portraits before importing,** to the Media Library on each
-      WordPress site the plugin runs on (the test site, then gsl.noaa.gov), once the
-      item above is done. Use the two files in
-      [`src/assets/people/`](src/assets/people/), `stephanie-hoekstra.webp` and
-      `emily-wells.webp`, without renaming them, under Media → Add New Media File; not
-      originals, which can carry the location a phone photo was taken, removed from
-      these. WordPress sets each image's **Title** to its file name without the
-      extension; leave it as it is, since the import finds each portrait by that Title,
-      the member's `photo` in `about.json`. The image's Alternative Text isn't used:
-      the name printed beside the photo already says who it is. The dry run names the
-      image it found for each person, the newest with that Title, with who uploaded it
-      (their login, and whether they can import), or says it found none: check each is
-      the right person before confirming. If it names the wrong image, such as a staff
-      headshot uploaded since, change that image's Title in the Media Library, or
-      upload the right file again so it's the newest, then preview again. The import keeps those images
-      in the page. A portrait uploaded later shows in the team card's portrait picker
-      once an administrator attaches it to the About page (Media → Library, list
-      view, Attach; `Blocks::portraits()`),
-      and an editor chooses it there; a card with no portrait shows the person's
-      initials. After importing, open `/firehouse/about/` and check that each
-      photo sits under the right name.
-- [ ] **Run an audit with a real screen reader**, and check the remaining federal
-      requirements the brief flags as unconfirmed (USWDS conventions, privacy
+      must print `bool(true) bool(false)`. If the second is true too, hold the release.
+
+### Before launch
+
+- [ ] **GSL's theme fires `wp_body_open()`,** so FireHouse's skip link comes before the
+      theme's header. The plugin's side is in (0.3.3); until the theme has the hook, the
+      link sits at the top of the FireHouse area. Ticked once the theme change is in.
+- [ ] **A screen-reader audit** of the public pages and the admin screens, and a check of
+      the federal requirements the brief flags as unconfirmed (USWDS conventions, privacy
       notice, .gov branding).
 
-## What's not built yet
+## What's left
 
-Named so it's clear these are gaps, not oversights:
-
-- **CMS.** The content layer is ready and two adapters are written, but no Sanity or
-  Strapi instance exists and neither adapter has been run against a live backend.
-  A matching schema still has to be authored on whichever is chosen.
-- **Submission pipeline.** On this React site the Google Form is an outbound link; the
-  plugin has its own survey form, off until it's cleared. Nothing yet moves a
-  processed submission into `topicSummaries.json` — brief §9.1 allows this to be
-  manual at first, and the brief's own risk list recommends a human review step.
-- **The rest of explorer search.** Search and filters are in (`src/content/search.ts`);
-  still open from `PLAN.md` §1.2–1.3 are highlighting matched words in results and
-  multi-select facets (each facet is currently single-select).
-- **Build-time link previews for project pages.** Each project has its own URL and
-  sets its own `<title>` and description at runtime, so deep links work and a search
-  engine that runs scripts sees each page's own title — but a *shared* link still previews with the site-level card. Fixing it
-  means emitting a per-project HTML shell at build time (`PLAN.md` §2.2).
+The plugin's remaining work is Phase 8 of `WORDPRESS-PLAN.md`: GSL's security review
+of each release, the screen-reader audit, and the launch itself (close the Google Form,
+run the import script one last time, install on gsl.noaa.gov, import the seed bundle and point
+Submit a Finding at the Submit page). The list above holds what waits on people. The
+React site gets no new features. It isn't hosted; it stays as the source of the
+plugin's stylesheets and assets, and the reference the plugin is checked against.
 
 ## The WordPress plugin
 
