@@ -331,7 +331,8 @@ new prompts did with the same projects, and who cleared it, on what text, and wh
 
 ### 17 November 2026: the team's prompt
 
-**Cleared:** not yet.
+**Cleared:** Stephanie and Emily approved the five changes below, as Eric reported on
+10 December 2026.
 
 The prompt above is now the team's own: their "FireHouse Prompt" document as Emily left
 it on 17 November. It replaces the one this file gave before, which ranked needs by

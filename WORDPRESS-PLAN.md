@@ -2284,7 +2284,8 @@ number of changes down: what isn't needed for it says *After launch*.
   see, which the prompt names it by. *Its text came 17 November: the team's "FireHouse
   Prompt" as Emily left it that day, adapted in five places so it reads the source
   and gives the screen's JSON (`notebooklm/README.md`, "Prompt changes"), with the
-  source's new title. It waits on Stephanie and Emily's clearance of those five.*
+  source's new title. Stephanie and Emily approved those five, as Eric reported on
+  10 December.*
 - Download NotebookLM source, for the paste-in fallback. *Built 16 November
   (`domain/class-notebook-source.php`), held to `scripts/notebooklm-source.mjs` by
   `shared/cases/notebooklm-source.json`; on the local copy the two documents are the
@@ -2443,12 +2444,11 @@ NotebookLM's in substance. Until the service is approved, the paste-in path is w
 ships.
 
 *Phase 7b's code closed 17 November (#71 to #73, #76, #77, and the close's drift
-fixes; #74 changed CLAUDE.md, and #79, the prompt change, stays a draft until
-Stephanie and Emily clear it; #75, its first version, was closed). Its
+fixes; #74 changed CLAUDE.md, and #79, the prompt change, waited for
+Stephanie and Emily, who approved it on 10 December; #75, its first version, was closed). Its
 "done when" waits on others: the plugin on the test site, after GSL's security review;
-Stephanie and Emily's comparison with NotebookLM, which waits for them to clear the
-prompt change in #79, so that both run the same prompt (Eric ran #79's prompt in
-NotebookLM on 17 November, as a baseline for theirs); and a key, which a site gets only once NOAA approves the
+Stephanie and Emily's comparison with NotebookLM, with both running #79's prompt (Eric
+ran it in NotebookLM on 17 November, as a baseline for theirs); and a key, which a site gets only once NOAA approves the
 service (open question 7). Before production, the first real Google key is checked on
 the US multi-region endpoint (README, Before this goes public); its shape was checked,
 and widened, on 9 December (#92). Most models' replies don't give the
