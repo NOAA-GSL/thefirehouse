@@ -14,7 +14,7 @@
       "type": "string"
     },
     "summary": {
-      "description": "One- or two-line summary shown on the grid tile. *Editorial* — seeded by the import script with the abstract's first sentence until an editor writes one.",
+      "description": "Short summary shown in full on the grid tile. *Editorial* — seeded by the import script with the abstract's first sentence until an editor writes one.",
       "type": "string"
     },
     "abstract": {

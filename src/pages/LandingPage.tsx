@@ -121,13 +121,13 @@ export function LandingPage() {
         <div className="fh-hero__content fh-container">
           <div className="fh-hero__grid">
             <div className="fh-hero__panel">
-              {/* The full combination mark, once, where the site introduces itself.
-                  The hero is dark in both themes, so it always takes the light-
-                  stroked artwork. */}
+              {/* The full combination mark, once, where the site introduces itself:
+                  the page's only FireHouse logo, since the header leaves its own out
+                  here. The hero is dark in both themes, so it always takes the light-
+                  stroked artwork. LandingPage.css sizes it. */}
               <BrandMark
                 variant="wordmark"
                 surface="dark"
-                height={72}
                 alt="FireHouse — Fire Weather Research Hub"
                 className="fh-hero__logo"
               />

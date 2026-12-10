@@ -6,7 +6,6 @@
 - banner:
   - link "The FireHouse, NOAA Global Systems Laboratory — home":
     - /url: /
-    - text: The FireHouse
   - navigation "Primary":
     - link "Home":
       - /url: /
@@ -27,7 +26,7 @@
   - link "Explore Projects":
     - /url: /projects
   - list "Hub statistics":
-    - listitem: 8 Projects analyzed Completed DESI and testbed research
+    - listitem: 8 Projects analyzed
     - listitem: 46 End-user needs Submitted across all projects
     - listitem: Open For submissions Researchers can contribute findings any time
   - region "The top needs across submitted projects":

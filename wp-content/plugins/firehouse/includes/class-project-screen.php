@@ -238,7 +238,7 @@ final class Project_Screen extends Edit_Screen {
 			'summary',
 			__( 'Summary', 'firehouse' ),
 			static fn( string $attributes ): string => '<textarea id="fh-project-summary" name="' . esc_attr( self::INPUT ) . '[summary]" rows="3"' . $attributes . ">\n" . Markup::text( $values['summary'] ) . '</textarea>',
-			__( 'One or two lines under the title on the explorer’s tiles. The import starts it with the abstract’s first sentence.', 'firehouse' ),
+			__( 'Shown in full under the title on the explorer’s tiles, so keep it to a sentence. The import starts it with the abstract’s first sentence.', 'firehouse' ),
 			$errors
 		);
 

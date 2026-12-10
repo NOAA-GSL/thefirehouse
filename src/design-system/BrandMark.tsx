@@ -10,8 +10,11 @@ export interface BrandMarkProps {
    * with "FireHouse / Fire Weather Research Hub".
    */
   variant?: 'mark' | 'wordmark';
-  /** Rendered height in CSS pixels. Width follows the artwork. */
-  height: number;
+  /**
+   * Rendered height in CSS pixels. Width follows the artwork. Left out, the page's
+   * CSS sizes it, as the landing hero's does.
+   */
+  height?: number;
   /**
    * `auto` follows the page theme. `dark` forces the light-stroked artwork for a
    * surface that is dark in both themes, such as the landing hero.
@@ -42,12 +45,14 @@ export function BrandMark({
   const dark = variant === 'mark' ? markOnDark : wordmarkOnDark;
   const classes = `fh-brand fh-brand--${surface} ${className}`.trim();
 
+  const style = height === undefined ? undefined : { height };
+
   if (surface === 'dark') {
-    return <img className={classes} src={dark} alt={alt} style={{ height }} />;
+    return <img className={classes} src={dark} alt={alt} style={style} />;
   }
 
   return (
-    <span className={classes} style={{ height }}>
+    <span className={classes} style={style}>
       <img className="fh-brand__img fh-brand__img--light" src={light} alt={alt} />
       {/* Only one of the pair is ever displayed; the hidden one is also hidden from
           assistive tech so the name isn't announced twice. */}

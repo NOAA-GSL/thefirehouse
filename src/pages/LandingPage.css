@@ -121,12 +121,15 @@
   }
 }
 
-.fh-hero__logo {
+/* The page's logo (the FireHouse bar shows none on this page). Sized by its width,
+   so it is 300px wide and about 96px tall wherever that fits, and narrows with the
+   panel on a small phone; the artwork is 752 by 240. Two classes, so `.fh-brand`'s
+   own width can't win by coming later in the stylesheet. */
+.fh-hero__panel .fh-hero__logo {
   align-self: flex-start;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-  object-position: left center;
+  width: min(100%, 300px);
+  height: auto;
+  aspect-ratio: 752 / 240;
   margin-bottom: var(--space-xs);
 }
 

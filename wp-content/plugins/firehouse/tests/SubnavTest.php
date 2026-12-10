@@ -214,6 +214,27 @@ final class SubnavTest extends WordPressTestCase {
 	}
 
 	/**
+	 * On the landing page the bar leaves its logo out, since the hero shows the full
+	 * one there, and keeps the links, the Submit button and the menu.
+	 */
+	public function test_the_landing_page_s_bar_has_no_logo(): void {
+		self::resolve(
+			array(
+				'page' => self::ROOT,
+				'uri'  => 'firehouse',
+			)
+		);
+		$html = Subnav::render();
+
+		$this->assertStringNotContainsString( 'fh-header__lockup', $html );
+		$this->assertStringNotContainsString( 'fh-header__wordmark', $html );
+		$this->assertStringNotContainsString( 'firehouse-mark', $html );
+		$this->assertStringContainsString( '<div class="fh-header__bar fh-container">', $html );
+		$this->assertSame( 2, substr_count( $html, '<a class="fh-header__link fh-header__link--active" href="https://example.test/firehouse/" aria-current="page">Home</a>' ) );
+		$this->assertStringContainsString( 'class="fh-header__icon-btn fh-header__menu-btn"', $html );
+	}
+
+	/**
 	 * The menu: the button controls the drawer, which starts hidden, and the Interactivity
 	 * API binds both to the context. The button keeps one name, and `aria-expanded`
 	 * carries the state. No directive sits on an `<svg>`, which WordPress can't process

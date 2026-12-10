@@ -16,7 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * The Firehouse bar under the theme's header, on every Firehouse page: the wordmark,
  * the navigation links and the Submit a Finding button (WORDPRESS-PLAN.md, Look and
- * feel). The `firehouse/subnav` block renders it, and the frame places the block.
+ * feel). On the landing page it leaves the wordmark out, since the hero shows the full
+ * FireHouse logo there, and the page has one. The `firehouse/subnav` block renders it,
+ * and the frame places the block.
  *
  * It is the site's `SiteHeader` without the NOAA and GSL logos and the theme toggle,
  * which the theme's header already has. Its classes are the component's, so
@@ -126,6 +128,7 @@ final class Subnav {
 		$settings = Settings::get();
 		$site     = $settings['siteName'];
 		$links    = self::links();
+		$landing  = 'home' === self::current();
 		$main     = dirname( __DIR__ ) . '/firehouse.php';
 		/* translators: %s: the site's name, such as "The FireHouse". */
 		$home_label = sprintf( __( '%s — home', 'firehouse' ), $site );
@@ -137,6 +140,7 @@ final class Subnav {
 		?>
 <div class="fh-header" data-wp-interactive="firehouse/subnav" data-wp-context='{"open":false}' data-wp-on-document--keydown="actions.closeOnEscape" data-wp-on-window--pageshow="actions.closeOnRestore" data-wp-on--focusout="actions.closeOnFocusOut">
 	<div class="fh-header__bar fh-container">
+		<?php if ( ! $landing ) : ?>
 		<a href="<?php echo esc_url( home_url( '/' . Query::ROOT_PATH . '/' ) ); ?>" class="fh-header__lockup" aria-label="<?php echo esc_attr( $home_label ); ?>">
 			<span class="fh-header__brand">
 				<span class="fh-brand fh-brand--auto" style="height:32px">
@@ -146,6 +150,7 @@ final class Subnav {
 				<span class="fh-header__wordmark"><?php echo esc_html( $site ); ?></span>
 			</span>
 		</a>
+		<?php endif; ?>
 		<nav class="fh-header__nav" aria-label="<?php esc_attr_e( 'FireHouse', 'firehouse' ); ?>">
 			<?php self::print_links( $links ); ?>
 		</nav>

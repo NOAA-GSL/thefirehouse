@@ -34,11 +34,10 @@ that produced it).
 - **How long.** About **18–23 weeks of one developer's time**, plus the wait for each
   security review. Two developers working in parallel after Phase 2 bring it to
   roughly 11–14 calendar weeks.
-- **Mid-November and AMS.** The plugin will not be ready for the WPO meeting in
-  mid-November or the January 2027 AMS launch. The current React site covers both as a
-  static bridge: first on GSL's test site, restricted to GSL staff, for the WPO
-  meeting; then at `gsl.noaa.gov/firehouse/`, on the same URLs the plugin will use, so
-  no link shared at AMS breaks at cutover.
+- **Mid-November and AMS.** No static copy of the React site goes up first: the
+  bridge planned for the WPO meeting and AMS is dropped (Eric, 20 November), and the
+  plugin is the first FireHouse on GSL's sites. Its addresses are the React site's, so
+  the URL map doesn't change.
 
 ---
 
@@ -58,14 +57,14 @@ that produced it).
 | Caching | **Cloudflare doesn't cache HTML** on either site (`cf-cache-status: DYNAMIC` on both, checked 1 November), so publishing shows up immediately and the plugin needs no purge step (see [Caching](#caching)). |
 | Install path | Security reviews each plugin release; developers install it. |
 | WP-CLI | **Not relied on.** Everything, including the first data load, is done in wp-admin. |
-| Outbound network | Believed allowed (doi.org). DOI lookups also reach api.crossref.org and data.crosscite.org, where doi.org forwards them. The AI service adds api.cloudflare.com, on a site given its key. A Site Health check confirms them on the test site. |
+| Outbound network | Believed allowed (doi.org). DOI lookups also reach api.crossref.org and data.crosscite.org, where doi.org forwards them. The AI service adds aiplatform.us.rep.googleapis.com (Google's Agent Platform, US multi-region), on a site given its key. A Site Health check confirms them on the test site. |
 | Survey tool | **A form built into the plugin** (29 October), in its own `survey/` folder (31 October), which uses the plugin's storage, settings and markup classes. See [The survey form](#the-survey-form). Until the plugin launches, researchers submit through the **Google Form** that replaced Colorado State's Qualtrics; it belongs to Emily's account in NOAA's Google Workspace. Its responses go into the site's files through the existing import script, as today, and reach WordPress in the seed bundle at launch (see [Importing the Google Form until launch](#importing-the-google-form-until-launch)). |
 | Responses so far | Qualtrics is closed, and every real submission was re-entered through the Google Form (28 October), so the form's Sheet is the complete record. |
 | Survey API sync | **Dropped** (29 October). With the form in the plugin there is no Sheet to sync. |
-| AI synthesis | **Runs from the plugin** (agreed with Stephanie and Emily, 28 October). An **Analyze results** button sends the published projects and the team's prompt to an approved AI service, and the result waits as a draft for review. The service will likely be Cloudflare Workers AI or Amazon Bedrock, and either needs approval under NOAA's AI policy (open question 7). The model is still open (1 November) and is chosen by checking its output. Until then, and as the fallback, the synthesis screen takes NotebookLM's output by paste. See [The AI service](#the-ai-service). *Cloudflare Workers AI is tried first (Eric, 16 November), with its key in `wp-config.php` and a choice of models from US companies only (Eric, 16 November). It stays a trial until NOAA's AI policy approves it.* |
+| AI synthesis | **Runs from the plugin** (agreed with Stephanie and Emily, 28 October). An **Analyze results** button sends the published projects and the team's prompt to an approved AI service, and the result waits as a draft for review. The service will likely be Cloudflare Workers AI or Amazon Bedrock, and either needs approval under NOAA's AI policy (open question 7). The model is still open (1 November) and is chosen by checking its output. Until then, and as the fallback, the synthesis screen takes NotebookLM's output by paste. See [The AI service](#the-ai-service). *Cloudflare Workers AI is tried first (Eric, 16 November), with its key in `wp-config.php` (saved on FireHouse → Settings first since Eric, 18 November) and a choice of models from US companies only (Eric, 16 November). It stays a trial until NOAA's AI policy approves it.* *Changed (19 November): Google's Gemini Enterprise Agent Platform, formerly Vertex AI, in its place, with GSL's IT services issuing the key; see The AI service.* |
 | Need counts | **Once per project** (28 October): a need mentioned several times in one project counts once. *Each need goes in one topic area (the team's prompt, 17 November): one that spans several goes to governance first, then warnings, then forecasts, then observations.* |
 | Link previews through Cloudflare | Found out during testing (see [Link previews](#page-titles-descriptions-and-link-previews)). |
-| AMS bridge | Probably possible, and recommended, starting on the test site for the mid-November WPO meeting (see [The AMS bridge](#the-ams-bridge)). |
+| AMS bridge | **Dropped** (Eric, 20 November). The plugin is the first FireHouse on GSL's sites; no static copy goes up for the WPO meeting or AMS (see [The AMS bridge](#the-ams-bridge)). |
 | Hosting outside GSL | **Not allowed** (October 2026 review of the intake documents). The earlier prototype on the former developer's personal domain was taken down in October 2026, and `netlify.toml` is removed from the repository so it is not redeployed. |
 | Citations | **None.** The citation generator comes off the site, and project pages are not presented as citable: the site is not a permanent archive, and pages may be withdrawn (October 2026). |
 | Plugin code | In this repository at `wp-content/plugins/firehouse/`, the path it has in a WordPress install, the way GSL's own repository keeps its theme. |
@@ -187,7 +186,10 @@ A Firehouse page is stacked like this:
    without JavaScript they stay in the bar, on a row of their own.
    Today's header stays pinned while the page scrolls; whether the bar does depends on
    how GSL's header behaves, and is settled in Phase 3. *Settled: GSL's header scrolls
-   away, so the bar stays pinned, as today's header does.*
+   away, so the bar stays pinned, as today's header does.* *On the landing page the
+   bar leaves its wordmark out, and the hero's full FireHouse logo, now larger, is the
+   page's one logo (Stephanie and Emily, 18 November; the other pages keep the bar's,
+   Eric, 7 December).*
 3. **The Firehouse page** in the current design: the atmosphere background, glass
    panels, Archivo and Public Sans (open question 10), the cards and the ember accent,
    all scoped under `.fh-app` (rule 9). It ends with the disclaimer.
@@ -226,7 +228,7 @@ wp-content/plugins/firehouse/
                    Topic_Screen), the publishing rules (Project_Rules), the page
                    words and allowed blocks (Page_Words, Allowed_Blocks) and the
                    synthesis screen (Synthesis_Screen), the AI service client
-                   (Workers_Ai), Analyze results (Analysis) and the Site Health
+                   (Agent_Platform), Analyze results (Analysis) and the Site Health
                    checks (Site_Health)
   survey/          the survey form, on the plugin's Meta, Store, Settings and
                    Markup (see The survey form)
@@ -270,8 +272,8 @@ wp-content/plugins/firehouse/
 | Submit | `/firehouse/submit/` | Child page of `firehouse` holding the survey form |
 | 404 | anything else under `/firehouse/` | Firehouse "not found" page; GSL's own 404 elsewhere. A shortened project or topic address still redirects to the post whose slug starts with it. |
 
-These are the React app's routes under a `/firehouse/` base, so a URL shared from the
-bridge resolves unchanged under the plugin. The Submit page is new.
+These are the React app's routes under a `/firehouse/` base, so the React app's
+addresses work unchanged under the plugin. The Submit page is new.
 
 - **`fh_project`.** Post status replaces the `published` flag: a draft is unpublished.
   The slug is the current slug. Survey fields, the title included, are post meta stored
@@ -515,7 +517,8 @@ in a rewrite.
   visible test-site banner, because a link copied from a test page points at the test
   site.
 - **The survey form on test is marked as a test,** and its submissions stay on test.
-  Each site has its own AI service key, set in its own `wp-config.php`.
+  Each site has its own AI service key, saved on its own FireHouse → Settings screen
+  or set in its own `wp-config.php`.
 
 ### Local development
 
@@ -533,7 +536,11 @@ builds on it rather than on a generic `wp-env` site.
 - **GSL's tooling.** PHPCS with the WordPress Coding Standards (plus a check against
   the PHP 8.1 minimum), PHPUnit 10 with Brain Monkey so tests run without WordPress,
   and CI on that minimum. Plugin Check runs inside the local site, and in CI against a
-  throwaway WordPress.
+  throwaway WordPress. The local site's copy holds `tests/`, and Plugin Check reads it
+  with the prefix rule that `phpcs.xml.dist` turns off for tests, so a test line that
+  trips that rule needs a `phpcs:ignore` naming the code Plugin Check gives. Since 18
+  November a plain run there reports only the `Update URI` header, and the README's
+  command, which leaves that check out, reports nothing.
 - **GSL's media library is not copied,** so images on GSL's own pages don't load
   locally. The theme's header, footer and logos do.
 
@@ -551,8 +558,13 @@ short:
   host off that list is refused.
 - **Only public text goes to the AI service:** the published projects and the team's
   prompt. Drafts and private answers never leave GSL.
-- **Secrets in `wp-config.php`, not the database.** The AI service key is a constant
-  set by developers. It stays out of database backups, and editors never handle it.
+- **Secrets never in the clear in the database.** The AI service key was planned as a
+  constant in `wp-config.php`, set by developers. *Changed (Eric, 18 November): the
+  administrators of a site may not be able to edit its `wp-config.php`, so an administrator
+  saves the key on FireHouse → Settings, its token sealed with the site's `AUTH_KEY`
+  and `AUTH_SALT`, which must come from `wp-config.php`: a database backup alone
+  doesn't give it away. A key in `wp-config.php` still works; the one in Settings comes
+  first.* Editors never handle it.
 - **Private personal data comes only from the form,** and stays private (rule 2):
   submitters' emails, job titles and Q10 answers, readable by the Firehouse roles
   alone. No IP addresses. The seed bundle carries only what the site publishes.
@@ -724,17 +736,55 @@ the NOAA enterprise, so the plugin calls an approved AI service. It will likely 
 Cloudflare Workers AI or Amazon Bedrock, and either needs approval under NOAA's AI
 policy (open question 7). The model isn't chosen yet (1 November): Llama 4, another
 open model, or a commercial one. Either service fits the client as planned: one
-host, and one key in `wp-config.php`.
+host, and one key.
 
 *Cloudflare Workers AI is tried first (Eric, 16 November). It is a trial: NOAA's AI
 policy still decides whether a site uses it (open question 7), and a site without the
 key offers only the paste.*
 
-- **The key** is two constants in the site's `wp-config.php`,
-  `FIREHOUSE_WORKERS_AI_ACCOUNT` and `FIREHOUSE_WORKERS_AI_TOKEN`: a Cloudflare account
-  ID and a token made from Cloudflare's "Workers AI" template. They're never in the
-  database, so no backup, export or screen holds them, and the plugin sends them only
-  to api.cloudflare.com. The local copy reads them from its ignored `.env`.
+*Changed (19 November): the service is Google's Gemini Enterprise Agent Platform,
+formerly Vertex AI, in place of Workers AI. GSL's IT services chose it and issue the
+key from a GSL Google Cloud project: a project ID, and an API key restricted to the
+Agent Platform API and bound to a service account. That account's role should hold
+only `aiplatform.endpoints.predict`, in a project that holds nothing else and has a
+budget alert: the Agent Platform User role would let a leaked key also run training
+jobs, export datasets and deploy endpoints, billed to the project (#85's security
+review).
+It's saved and sealed as the Cloudflare token was, or set in `wp-config.php` as
+`FIREHOUSE_GOOGLE_PROJECT` and `FIREHOUSE_GOOGLE_API_KEY`; updating deletes the
+Workers AI key. The models are Gemini 3.8 Flash, picked to start with, Gemini 4 Argon
+and Gemini 3.5 Flash-Lite, all GA and none due to retire before July 2027, through
+the US multi-region endpoint (aiplatform.us.rep.googleapis.com), where Google keeps
+the processing in the United States: no single US region offers a Gemini model that
+hasn't been retired. Google advises Application Default Credentials rather than API
+keys in production, and its default organization policy blocks binding a key to a
+service account; both are for GSL's IT services and the security review. Which model
+starts is to be settled by the team's comparison once a site has the key. The Workers
+AI notes below record the
+trial.* *Changed (9 December): the first real key, bound to a service account, started
+`AQ.` and has a dot, and FireHouse → Settings refused it (reported by Eric). The key may
+now be 30 to 200 letters, digits, dots, hyphens and underscores, not 30 to 100 without
+dots. Only an administrator can cause two things this lets through (#92's review): a
+Google access token (`ya29.` and the rest) or the plugin's own sealed value pasted as the
+key is saved, and every run then says Google refused the key; and going back to 0.3.3
+leaves a saved `AQ.` key unused, with Settings saying the site has no key.*
+
+- **The key** is a Cloudflare account ID and a token made from Cloudflare's "Workers
+  AI" template, and the plugin sends them only to api.cloudflare.com. It was two
+  constants in the site's `wp-config.php`, `FIREHOUSE_WORKERS_AI_ACCOUNT` and
+  `FIREHOUSE_WORKERS_AI_TOKEN`, so no backup, export or screen held it. *Changed (Eric,
+  18 November): the administrators of a site may not be able to edit its `wp-config.php`,
+  so an administrator saves the key on FireHouse → Settings, in a form and option of its
+  own, and that one comes first; the constants still work where there's none. The
+  token is sealed (libsodium's secretbox, under a key hashed from the site's
+  `AUTH_KEY` and `AUTH_SALT`), saved only while `wp-config.php` sets those, and never
+  shown again. Changed salts leave it unreadable until it's typed again; Site Health
+  says so. Modeled on the TerraViz plugin's service-token setting.* The local copy
+  reads the constants from its ignored `.env`. *Left as they are (#83's review, edge
+  cases only an administrator meets): a refused key save doesn't keep the account ID
+  typed; Remove wins over a token typed in the same save (the guide says so); a site
+  sharing another's salts opens its token, which isn't bound to the account ID or the
+  site's address; and salts that are set but short pass the check.*
 - **The models** are a fixed list, from US companies only (Eric, 16 November), each
   reading at least 128,000 tokens: Meta's Llama 4 Scout, OpenAI's gpt-oss-120b,
   Google's Gemma 4 26B and Thinking Machines' Inkling 2 Small, added by Eric the same
@@ -766,7 +816,8 @@ key offers only the paste.*
   check to catch.*
 - **It runs in the background,** in a scheduled event, since a reply takes minutes.
   Each model's sampling settings are its own; only the reply's length is set,
-  Gemma 4 26B is asked not to think, and Inkling 2 Small to reason at "low".
+  Gemma 4 26B is asked not to think, and Inkling 2 Small to reason at "low". *Since
+  19 November, on Agent Platform: the reply's length and each model's thinking level.*
 
 - **Analyze results** sends the published projects' text and the team's prompt, and
   the reply lands on the synthesis screen with the same checks and **Mark
@@ -858,6 +909,12 @@ adds a rule that bypasses the cache for that path.
 
 ## The AMS bridge
 
+*Dropped (Eric, 20 November): the plugin goes on GSL's sites first, and no static copy
+of the React site goes up, for the WPO meeting or for AMS. The steps below are the
+record of what was planned. Those marked done changed the React site, which stays the
+reference until cutover. The next section, on importing the Google Form, still
+applies.*
+
 The React app already builds for a sub-path, and its routes match the plugin's URL
 map. Launching it at `gsl.noaa.gov/firehouse/` for AMS means links shared there keep
 working after the cutover.
@@ -902,7 +959,9 @@ plugin estimate.
 
 **Cutover with no downtime.** Build the WordPress `firehouse` page tree on prod while
 the static directory still shadows it; editors preview it through its page-ID URL.
-Removing the directory then hands the URLs to WordPress immediately.
+Removing the directory then hands the URLs to WordPress immediately. *With the bridge
+dropped, there is no static directory: the import builds the page tree on prod, and
+its addresses work at once.*
 
 ### Importing the Google Form until launch
 
@@ -977,7 +1036,11 @@ link-preview bots, caching, and `noindex`. So does the check that Stephanie and 
 can do every editing task on their own, without a developer (Phase 6), since on the
 local copy Eric is always there. *Eric, 16 November: one session with Stephanie and
 Emily covers Phases 4 to 6, after his own Phase 6 walkthrough, each signed in with a
-FireHouse Editor account of their own on the local copy.*
+FireHouse Editor account of their own on the local copy.* *Changed after their 18
+November meeting: the landing page's projects count lost its caption, "Completed DESI
+and testbed research", with no new wording (Emily and Stephanie); the landing page
+has one logo (see Look and feel); and the explorer's tiles show each summary in full,
+where they cut it off after two lines.*
 
 ### Phase 0 — Reference, decisions, groundwork (1–1.5 weeks)
 
@@ -1133,8 +1196,15 @@ ones.
     no `wp_body_open` hook, so nothing can go before its header. The skip link sits at
     the top of the wrapper instead, clipped with it until focused, and leads to the
     content, past the Firehouse bar. Its target spans the clipped wrapper's sides and
-    bottom, so its focus ring is drawn inside it. Moving the link before the header
-    needs that hook in GSL's theme (the README's checklist).*
+    bottom, so its focus ring is drawn inside it.* *Since 20 November (Eric, as GSL's
+    web team), a theme that fires `wp_body_open` gets the link before its header
+    (first on the page, or right after WordPress's toolbar for someone signed in), in
+    a wrapper of its own that lends it the Firehouse tokens and focus ring and paints
+    nothing. GSL's theme gets the hook in its own repository (the README's checklist).
+    Without the hook the link stays at the top of the wrapper. GSL's theme has no
+    skip link of its own; if it gets one, it should stand aside on FireHouse pages
+    (body class `fh-page`), or a page has two, and the theme's may lead to a target
+    the frame doesn't print.*
   - The wrapper sits outside the theme's content wrappers, whose rules beat the reset,
     and `firehouse.css` loads after the theme's stylesheet, so ties go to Firehouse.
     *Done.*
@@ -2092,7 +2162,11 @@ number of changes down: what isn't needed for it says *After launch*.
     the author, whose name and sign-in name oEmbed, the feeds and the users sitemap
     publish (the security re-check). So a draft's Preview is an autosave, which
     WordPress saves into the draft only for its author, and shows the fields as last
-    saved.*
+    saved. On 8 December the Publish box stopped offering Status, Visibility and the
+    date, and says the area is always published and public instead: a save keeps a
+    topic's status, so a draft Eric chose there was quietly put back, a topic's page
+    shows no password form, and a future date only made Update say Schedule (the
+    Section 508 review).*
   - *The landing and About pages' words: `Page_Words` (#53), the text fields (#54),
     then the team cards (15 November): a team card can be added, removed and moved,
     the focus following and screen readers told, with its portrait chosen from the
@@ -2328,7 +2402,13 @@ hand.
 ### Phase 7b — Analyze results (1–1.5 weeks)
 
 - The AI service client: one host, a key in `wp-config.php`, only published text sent
-  (see [The AI service](#the-ai-service)). *Done: `Workers_Ai` and `Analysis`. Each
+  (see [The AI service](#the-ai-service)). *Done: `Workers_Ai` and `Analysis`. The key
+  is saved on FireHouse → Settings first, `wp-config.php` second (Eric, 18 November):
+  `Workers_Ai_Key`, for 0.3.1. Since 19 November `Agent_Platform` and
+  `Agent_Platform_Key` in their place, for Google's Agent Platform (#85); updating
+  deletes the Workers AI key, through Installer revision 4, which also applies the
+  FireHouse Editor role again, undoing any change made to it with a role editor (an
+  administrator's alone, so left as it is). Each
   project is wrapped in markers with a key made for the run, under fixed instructions
   the prompt setting can't change, and no earlier synthesis is sent.* *From the synthesis screen's security
   review (16 November): the NotebookLM source puts researchers' text straight into
@@ -2369,8 +2449,9 @@ Stephanie and Emily clear it; #75, its first version, was closed). Its
 Stephanie and Emily's comparison with NotebookLM, which waits for them to clear the
 prompt change in #79, so that both run the same prompt (Eric ran #79's prompt in
 NotebookLM on 17 November, as a baseline for theirs); and a key, which a site gets only once NOAA approves the
-service (open question 7). Before production, Cloudflare confirms where Inkling 2
-Small runs (README, Before this goes public). Most models' replies don't give the
+service (open question 7). Before production, the first real Google key is checked on
+the US multi-region endpoint (README, Before this goes public); its shape was checked,
+and widened, on 9 December (#92). Most models' replies don't give the
 entries behind each need, so the reviewer reads the projects a need names instead; the
 guide says so. Analyze results' part of the synthesis screen and the prompt on
 Settings, whose pull requests went to the AI service's reviewers, had the Section 508
@@ -2398,7 +2479,19 @@ Phase 8's screen-reader audit covers them too.*
   job downloads the zip by its artifact ID and checks its SHA-256, and `firehouse.php`
   has an `Update URI` naming GitHub, so WordPress.org can't offer another plugin's
   update for it, with Plugin Check's `plugin_updater` check left out; on the day the
-  plugin is submitted to WordPress.org, both come out.*
+  plugin is submitted to WordPress.org, both come out. 0.3.0 was set on 17 November
+  (Eric) as the first version to offer GSL's security review, ahead of the reviews
+  for installing it on GSL's sites. 0.3.1 took its place on 18 November (Eric), before
+  anything was sent, to carry the Workers AI key saved on FireHouse → Settings, and
+  0.3.2 took 0.3.1's place on 19 November (Eric), again before anything was sent, to
+  carry the move to Google's Agent Platform (#85). 0.3.2 passed the security review,
+  and 0.3.3 took its place on 7 December (Eric), to carry the skip link at
+  `wp_body_open` (#88) and the landing page's single logo, its projects count without
+  a caption and the explorer's whole summaries (#89). 0.3.3's release is published
+  (Eric, 7 December), and 0.3.0's, 0.3.1's and 0.3.2's stay unpublished. 0.3.4
+  followed on 9 December (Eric), for GSL's test site, to carry the topic's Publish box
+  that says it's always published (#91) and Settings taking a Google API key that
+  starts `AQ.` (#92). Its release stays a draft until the security review passes it.*
 - A runbook for editors and for administrators, including how to remove a project
   for good (trash, then Delete Permanently, which takes its fields and revisions
   with it). *Started 16 November, ahead of the phase at Eric's request, as the
@@ -2411,9 +2504,9 @@ Phase 8's screen-reader audit covers them too.*
   editors' pages draw on Phase 6's review checklist; Stephanie and Emily check them in
   their review, and the survey form adds its own page in Phase 7a.*
 - Launch: close the Google Form and run the import script one last time, build the
-  seed bundle, install on prod and run the seed import (which builds the page tree
-  behind the bridge), remove the static directory, and point Submit a Finding at the
-  Submit page.
+  seed bundle, install on prod and run the seed import (which builds the page tree),
+  and point Submit a Finding at the Submit page. With the bridge dropped (Eric, 20
+  November), there is no static directory to remove.
 - Confirm link previews on prod.
 - Decide where the sources of the plugin's generated files live after cutover, then
   retire the React app and the static-hosting files that aren't among them. The
@@ -2423,8 +2516,8 @@ Phase 8's screen-reader audit covers them too.*
   module (`search.ts`, `derive.ts`); and the map module (`mapCanvas.ts`, `heat.ts`,
   the GACC boundaries).
 
-**Done when:** gsl.noaa.gov/firehouse is served by the plugin, and every URL from the
-bridge resolves to the same content.
+**Done when:** gsl.noaa.gov/firehouse is served by the plugin, and every address the
+React site has resolves there to the same content.
 
 ### Later phases
 
@@ -2531,23 +2624,35 @@ Phases 6–7.
 
 **For GSL's web team**
 
-1. Is the origin server Apache or nginx? This decides how the bridge is served.
+1. ~~Is the origin server Apache or nginx? This decides how the bridge is served.~~
+   *Not needed: the bridge is dropped (Eric, 20 November).*
 2. How long does a security review take, and what does a submission need to include?
    The design summary also asks how repeat submissions should be limited (see
    [Security review](#security-review)), whether a honeypot and a minimum fill time are
    enough spam protection, and whether the AI service needs a security review as well
    as approval under NOAA's AI policy. *Repeat limits: a Cloudflare rule; spam: a
    honeypot and a minimum fill time in the plugin (Eric, 16 November). The security
-   review still sees both with the release.*
+   review still sees both with the release.* *The review is the approval of the
+   plugin's IT Justification (Eric, 20 November), which has been submitted: its code is
+   scanned before and after it reaches production. How long it takes is still open.*
 3. Does any other cache sit in front of either site, such as a page cache on the
    server? (Cloudflare caches neither site's HTML: see [Caching](#caching).) If one
    does, hiding a project has to purge the topic pages that cite it, not only its own.
-4. Can the bridge go on the test site, restricted to GSL staff, by mid-November?
+   *Not known yet (Eric, 20 November); it stays open until the test site shows it.
+   Site Health's caching check reads the headers a cache usually adds, but a cache
+   that adds none, or one the server's request to itself goes around, wouldn't show
+   there. The test that answers it: signed out, open a topic page that cites a
+   project, hide that project, and reload the topic page; the project must be gone.
+   (The README's transient check is a separate thing: it covers the object cache that
+   Mark reviewed relies on, not pages.)*
+4. ~~Can the bridge go on the test site, restricted to GSL staff, by mid-November?~~
+   *Not needed: the bridge is dropped (Eric, 20 November).*
 
 **For ITS**
 
-5. What else do the Project Intake Request and the Technical Assessment Worksheet
-   need before the project is accepted?
+5. ~~What else do the Project Intake Request and the Technical Assessment Worksheet
+   need before the project is accepted?~~ *Nothing: ITS has accepted the intake (Eric,
+   20 November).*
 6. Is The Firehouse's own design approved for the pages between GSL's header and
    footer, in place of GSL's standard page styles (see
    [Look and feel](#look-and-feel))? Stephanie and Emily chose it.
@@ -2558,12 +2663,15 @@ Phases 6–7.
    worked with. Until a service is approved, the synthesis is pasted in from
    NotebookLM (see [The AI service](#the-ai-service)). *Cloudflare Workers AI is
    tried first, with models from US companies only (Eric, 16 November); approval
-   still decides whether a site uses it.*
+   still decides whether a site uses it.* *Since 19 November, Google's Gemini
+   Enterprise Agent Platform, formerly Vertex AI, with Google's Gemini models; approval
+   still decides.*
 
 **For the team**
 
-8. Launch the bridge, on the test site for mid-November and on prod for AMS?
-   *Recommended.*
+8. ~~Launch the bridge, on the test site for mid-November and on prod for AMS?~~
+   *No (Eric, 20 November): the plugin goes on GSL's sites first, and no static copy
+   goes up.*
 9. ~~Keep dark mode for the WordPress version?~~ *Yes (Eric, 3 November): keep it,
    and follow GSL's toggle.* GSL's theme has its own light/dark switch, which sets
    `data-theme="dark"` on the page, the same attribute Firehouse's dark colors use, so

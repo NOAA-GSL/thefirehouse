@@ -1,9 +1,9 @@
 === The FireHouse ===
 Tags: research, social science, fire weather, wildfire, science communication
 Requires at least: 6.7
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.2.0
+Stable tag: 0.3.4
 License: Apache-2.0
 License URI: https://www.apache.org/licenses/LICENSE-2.0
 
@@ -38,8 +38,9 @@ it; FireHouse Editors have no Media Library. Every
 FireHouse address (projects, topics and pages under /firehouse/) gets the plugin's
 frame: the theme's header and footer, with the
 FireHouse area between them in the plugin's own stylesheets and fonts. A FireHouse
-bar under the theme's header carries the FireHouse wordmark and links, and the Submit
-a Finding button once the settings give it an address. The theme's hero background
+bar under the theme's header carries the FireHouse wordmark (on the landing page,
+the hero's logo instead) and links, and the Submit a Finding button once the settings
+give it an address. The theme's hero background
 and the mission section above its footer are hidden on those pages. Every FireHouse
 page ends with a disclaimer that researchers' findings are their own, not NOAA's, and
 a missing FireHouse address shows the FireHouse not-found page. Each project's page
@@ -60,9 +61,9 @@ of the Geographic Area Coordination Centers, coloured by how many projects are f
 under each, a count for every region, and the projects filed under the one chosen.
 With JavaScript, a choice on the map or in the list changes the page in place;
 without it, the list works on its own and the map isn't shown. On a site given a
-Workers AI key, Analyze results on FireHouse → Synthesis has a model draft the
+Google API key, Analyze results on FireHouse → Synthesis has a Gemini model draft the
 synthesis, which goes through the same check and review as a pasted one (see External
-services). Tools → Site Health gets three FireHouse checks.
+services). Tools → Site Health gets four FireHouse checks.
 
 = Third-party code and fonts =
 
@@ -86,7 +87,10 @@ keeps refused input for five minutes, and the settings screen for one; a refused
 publish's notice waits an hour; each only for the person it's for. Analyze results keeps
 each model's latest draft, with its whole reply, the prompt it was given and the name
 of whoever started it, until a newer draft from the same model replaces it; it never
-stores the Workers AI key. Deleting the plugin removes those drafts. The synthesis
+stores the Google API key. Deleting the plugin removes those drafts. An administrator
+may save the key on FireHouse → Settings: the project ID as typed and the API key
+sealed with the site's salts, in an option of its own that no REST route shows and
+whose API key no screen shows, until it's removed there or the plugin is deleted. The synthesis
 prompt on FireHouse → Settings is stored only where it differs from the plugin's own,
 and isn't published. Apart
 from those and the survey form's answers, below, the plugin stores only what the site
@@ -131,9 +135,10 @@ the role are left with no role on the site, and Analyze results' drafts are remo
 The content stays, the survey form's draft projects and their private answers
 included.
 
-An update that changes the role or its capabilities applies the role, and the
-administrators' FireHouse capabilities, as the plugin defines them, so a change made
-to either with a role editor doesn't last past it.
+An update that changes the role or its capabilities, or something else the plugin
+stores, applies the role, and the administrators' FireHouse capabilities, as the
+plugin defines them, so a change made to either with a role editor doesn't last past
+it.
 
 == Installation ==
 
@@ -173,11 +178,11 @@ look in any theme.
 
 Three times: the visitor's browser loads the coverage map's basemap tiles from Esri;
 the server looks up a paper's title by its DOI when a survey form submission gives
-one; and, only on a site given a Workers AI key, the server sends the published
-projects to Cloudflare Workers AI when an editor chooses Analyze results. See
-External services. When an administrator opens Tools → Site Health, the plugin's
-checks also ask the DOI lookups' and Workers AI's hosts (not Esri's) for their front
-pages, and load the site's own FireHouse landing page. The plugin's code on the server
+one; and, only on a site given a Google API key, the server sends the published
+projects to Google's Gemini Enterprise Agent Platform when an editor chooses Analyze
+results. See External services. When an administrator opens Tools → Site Health, the
+plugin's checks also ask the DOI lookups' and Agent Platform's hosts (not Esri's) for
+their front pages, and load the site's own FireHouse landing page. The plugin's code on the server
 makes no other request to another site, and its fonts, icons and scripts are served from the plugin.
 
 = Who can change what? =
@@ -227,8 +232,8 @@ each survey form submission arrives as a draft project for them to review.
 
 The plugin uses three outside services: the coverage map's basemap tiles, which the
 visitor's browser loads; DOI lookups, which the server makes for the survey form; and
-Cloudflare Workers AI, which the server asks for a synthesis, only on a site given a
-key.
+Google's Gemini Enterprise Agent Platform, which the server asks for a synthesis, only
+on a site given a key.
 
 = The coverage map's tiles =
 
@@ -288,37 +293,43 @@ Its content negotiation documentation:
 https://support.datacite.org/docs/doi-content-negotiation. Its privacy policy:
 https://datacite.org/privacy-policy/.
 
-= Cloudflare Workers AI =
+= Google's Gemini Enterprise Agent Platform =
 
-Only on a site whose wp-config.php defines FIREHOUSE_WORKERS_AI_ACCOUNT and
-FIREHOUSE_WORKERS_AI_TOKEN, a Cloudflare account ID and an API token limited to
-Workers AI. Without them the plugin never contacts it, and FireHouse → Synthesis
-offers only the paste. When a FireHouse Editor or an administrator chooses Analyze
-results there, the server sends one request to api.cloudflare.com, for that account
-and the model they picked, with the token in its Authorization header. It carries
-every published project as its page shows it, word for word (its title, ID and page
-address, the researchers' names, organization, year, project type, methods, fire
-phases, regions, abstract, takeaways, needs and recommendations, and publications),
-the four topic areas, and the prompt on FireHouse → Settings. No unpublished
-submission, no private answer, no earlier synthesis and nothing about visitors is
-sent. It runs in WordPress's scheduled events, one at a time, and waits up to five
-minutes for the reply, which the site keeps as that model's latest draft. The key is
-never stored in the database or shown. The models are Meta's, OpenAI's, Google's and
-Thinking Machines'. Cloudflare's model pages say Cloudflare hosts each of them; for
-Thinking Machines' Inkling 2 Small that is still to be confirmed with Cloudflare, since
-Cloudflare sends the first Inkling model to Thinking Machines' own service.
+Formerly Vertex AI. Only on a site with a Google API key: a Google Cloud project ID and
+an API key from that project, bound to a service account and restricted to Agent
+Platform's API. An administrator saves them on FireHouse → Settings, the API
+key sealed with the site's salts, or wp-config.php defines them as
+FIREHOUSE_GOOGLE_PROJECT and FIREHOUSE_GOOGLE_API_KEY. Without one the plugin never
+contacts it, and FireHouse → Synthesis offers only the paste. When a FireHouse Editor
+or an administrator chooses Analyze results there, the server sends one request to
+aiplatform.us.rep.googleapis.com, Agent Platform's endpoint for the United States
+multi-region, for that project and the Gemini model they picked, with the API key in
+its x-goog-api-key header. It carries every published project as
+its page shows it, word for word (its title, ID and page address, the researchers'
+names, organization, year, project type, methods, fire phases, regions, abstract,
+takeaways, needs and recommendations, and publications), the four topic areas, and
+the prompt on FireHouse → Settings. No unpublished submission, no private answer, no
+earlier synthesis and nothing about visitors is sent. It runs in WordPress's scheduled
+events, one at a time, and waits up to five minutes for the reply, which the site
+keeps as that model's latest draft. The models are Google's own: Gemini
+3.8 Flash, Gemini 4 Argon and Gemini 3.5 Flash-Lite.
 
-Cloudflare's Workers AI data usage, which says it does not use the content it
-processes to train models or keep inputs and outputs after a request:
-https://developers.cloudflare.com/workers-ai/platform/data-usage/. Its terms:
-https://www.cloudflare.com/terms/. Its privacy policy:
-https://www.cloudflare.com/privacypolicy/.
+Google processes each request in the United States: https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/data-residency.
+Google won't use it to train or fine-tune any model without the customer's permission,
+and may cache it for up to 24 hours in the same multi-region unless the project turns
+caching off: https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/zero-data-retention.
+If its classifiers flag a request as possible abuse, Google may log the prompt for up to
+90 days, in the same multi-region, unless the customer's agreement exempts it:
+https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/abuse-monitoring.
+Google Cloud's terms: https://cloud.google.com/terms, and its Service Specific Terms:
+https://cloud.google.com/terms/service-terms. Its privacy notice:
+https://cloud.google.com/terms/cloud-privacy-notice.
 
 = Site Health checks =
 
 When someone who may see Tools → Site Health opens it, the plugin checks that the
 server can reach doi.org, api.crossref.org and data.crosscite.org, and
-api.cloudflare.com on a site given a Workers AI key: one HEAD request to each host's
+aiplatform.us.rep.googleapis.com on a site given a Google API key: one HEAD request to each host's
 front page, carrying only the plugin's name as its user agent, no key and nothing
 about the site's content or people. It also loads the site's own FireHouse landing
 page, as a visitor would, to see whether a cache keeps it. Neither runs in WordPress's
@@ -328,8 +339,79 @@ terms and privacy policies are above.
 == Changelog ==
 
 = Unreleased =
-Built since 0.2.0, and not yet through a release review; the version stays 0.2.0 until
-one is.
+* The synthesis prompt, the plugin's own and NotebookLM's, is the FireHouse team's:
+  each need in one topic area, ranked by project count, as a sentence that starts
+  with what to do, with a table of the needs before the JSON. The NotebookLM source's
+  title is spelled "The FireHouse".
+
+= 0.3.4 =
+0.3.3 and the changes below, set as 0.3.4 on 9 December (Eric) for GSL's test site.
+Its GitHub release stays a draft until it has passed GSL's security review.
+* FireHouse → Settings, and FIREHOUSE_GOOGLE_API_KEY in wp-config.php, take a Google
+  API key bound to a service account, which starts "AQ." and has a dot. Settings
+  refused one before, and wp-config.php's counted as no key, with no message: the key
+  could only be 30 to 100 letters, digits, hyphens and underscores, the shape of
+  Google's older keys. It can now be 30 to 200 of those, or dots.
+* A topic's Publish box no longer offers its Status, Visibility and date settings, and
+  says instead that the topic area is always published and public. A topic stays
+  published whatever a save sends, so choosing a draft, pending review or private
+  changed nothing, a password hid nothing, and a future date only made the Update
+  button say Schedule.
+* Tested up to WordPress 7.2, which Plugin Check now asks for. The Publish box's
+  rows this release hides are the same there.
+
+= 0.3.3 =
+0.3.2, which passed GSL's security review, and the changes below. Its GitHub release
+is published (Eric, 7 December).
+* The landing page shows one FireHouse logo, the hero's, now larger: the FireHouse bar
+  leaves its own out there. Every other page keeps the bar's.
+* The seed bundle's landing page has no caption under the projects count, so a site
+  imported from a bundle built with 0.3.3 or later shows none. A landing page imported
+  from an older bundle keeps "Completed DESI and testbed research" until an editor
+  clears the count's Caption field in the block editor.
+* The explorer's tiles show each project's summary in full, where they cut it off
+  after two lines. The project screen's Summary field says so.
+* The skip link goes before the theme's header when the theme fires `wp_body_open`:
+  first on the page, or right after WordPress's toolbar for someone signed in. A
+  keyboard or screen-reader user reaches it before the header's menu. A theme without
+  the hook keeps it at the top of the FireHouse area.
+
+= 0.3.2 =
+0.3.1 and the change below, offered for GSL's security review in place of 0.3.1. It
+passed that review, and 0.3.3 took its place to carry the changes above; its GitHub
+release stays an unpublished draft.
+* Analyze results asks Google's Gemini Enterprise Agent Platform, formerly Vertex AI,
+  in place of Cloudflare Workers AI; GSL's IT services issue the key from a GSL Google
+  Cloud project. The models are Gemini 3.8 Flash, picked to start with, Gemini 4 Argon
+  and Gemini 3.5 Flash-Lite, through Agent Platform's United States multi-region
+  endpoint (aiplatform.us.rep.googleapis.com), where Google keeps the processing in the
+  United States: no single US region offers a Gemini model that hasn't been retired.
+  The key on FireHouse → Settings is a Google Cloud project ID and an API key, sealed
+  as the Cloudflare token was, and sent in a header; in wp-config.php it's
+  FIREHOUSE_GOOGLE_PROJECT and FIREHOUSE_GOOGLE_API_KEY. Site Health's checks name the
+  new host and key. Updating removes the Workers AI key 0.3.1 kept, and applies the
+  FireHouse Editor role again; drafts from Workers AI's models aren't shown any more.
+  Delete the Workers AI token itself in Cloudflare's dashboard, and any
+  FIREHOUSE_WORKERS_AI_ constants: the plugin can't.
+
+= 0.3.1 =
+0.3.0 and the changes below, prepared for GSL's security review in place of 0.3.0 and
+replaced by 0.3.2, for the move to Google's Agent Platform, before it was sent; its
+GitHub release stays an unpublished draft.
+* The Workers AI key can be saved on FireHouse → Settings, by an administrator, for a
+  site whose administrators can't edit wp-config.php. The token is sealed with the
+  site's AUTH_KEY and AUTH_SALT and never shown again; a key saved there comes before
+  one in wp-config.php. It isn't saved on a site whose wp-config.php doesn't set its
+  own AUTH_KEY and AUTH_SALT, and Remove the key saved here, or deleting the plugin,
+  removes it. Site Health says where the key comes from, and when a saved one can't be
+  read. The guide's settings and installing pages say how.
+* The tests name the warning Plugin Check gives for their Workers AI key constants
+  (VariableConstantNameFound), so Plugin Check on a copy with tests/, as the local site
+  has, reports only the Update URI header.
+
+= 0.3.0 =
+Everything built since 0.2.0, prepared for GSL's security review and replaced by 0.3.1
+before it was sent; its GitHub release stays an unpublished draft.
 * The frame: every FireHouse page in the theme's header and footer, with the plugin's
   stylesheets and self-hosted fonts, and the theme's hero and footer mission section
   hidden.
@@ -535,10 +617,6 @@ one is.
   reply's warning about a hidden character describes its box; each button has its own
   id. Settings names a hidden character in the synthesis prompt, with its line, and
   says how long a prompt that's too long is.
-* The synthesis prompt, the plugin's own and NotebookLM's, is the FireHouse team's:
-  each need in one topic area, ranked by project count, as a sentence that starts
-  with what to do, with a table of the needs before the JSON. The NotebookLM source's
-  title is spelled "The FireHouse".
 
 = 0.2.0 =
 * Project and topic post types at the Firehouse addresses, with their fields as post
