@@ -423,7 +423,7 @@ final class Frame {
 	 *
 	 * Stephanie and Emily approved the wording on 3 November, for the landing, About and
 	 * project pages, and asked for it, quietly, at the end of every page; NOAA's
-	 * clearance of it is still open (README, Before this goes public). The plugin keeps
+	 * clearance of it is still open (docs/launch-checklist.md). The plugin keeps
 	 * it here, not as a setting, and tests/FrameTest.php holds it to `disclaimer` in the
 	 * site's settings.json. No one rewords it from WordPress: a cleared change comes as a
 	 * pull request (decided by Eric, 14 November).

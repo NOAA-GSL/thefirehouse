@@ -4,6 +4,6 @@ Allow: /
 
 # Crawlers only read robots.txt at a site's root, so under /firehouse/ this file does
 # nothing. A copy that isn't the public site is kept out of search by building it with
-# VITE_NOINDEX=1 (README.md, Hosting).
+# VITE_NOINDEX=1 (docs/react-site.md, Hosting).
 #
 # A Sitemap: line belongs here once hosting placement is settled (creative brief §8).

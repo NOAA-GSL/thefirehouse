@@ -63,8 +63,8 @@ list below says what that waits on.
    `== Upgrade Notice ==` entry for the version submitted.
 7. **Take out the Update URI.** The directory refuses a plugin with an `Update URI`
    header. Remove it from `firehouse.php`, and `exclude-checks: plugin_updater` from
-   the Plugin Check step in `.github/workflows/wordpress-plugin.yml` (and the README's
-   local command), in the version submitted.
+   the Plugin Check step in `.github/workflows/wordpress-plugin.yml` (and the local
+   command in `docs/development.md`), in the version submitted.
 8. **After approval.** The directory's SVN repository gets the plugin's files in
    `trunk/` and a `tags/<version>/` copy, and this folder's `assets/` in `assets/`. The
    zip's contents are what goes in `trunk/`.

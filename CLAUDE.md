@@ -1,9 +1,9 @@
 # CLAUDE.md
 
-Guidance for Claude Code in this repository. `README.md` describes the site as it is
-today; `WORDPRESS-PLAN.md` is the plan for moving it into GSL's WordPress as a plugin,
-with the decisions behind it. Read the plan's section on anything you're about to
-change.
+Guidance for Claude Code in this repository. `README.md` introduces FireHouse, and
+`docs/` describes the site and the plugin as they are today; `WORDPRESS-PLAN.md` is
+the plan for moving it into GSL's WordPress as a plugin, with the decisions behind it.
+Read the plan's section on anything you're about to change.
 
 ## Ground rules
 
@@ -65,7 +65,7 @@ maintainer names an agent, run that one.
   can cause gets a line in the plan, and any other Low or Info finding a line in the
   PR; neither gets code.
 - **Docs, per PR, get a line:** in the plan, where the item is listed, and in
-  `readme.txt`'s changelog. `README.md` is brought up to date at the end of each phase.
+  `readme.txt`'s changelog. `README.md` and `docs/` are brought up to date at the end of each phase.
 - **Reviewers report; they don't edit.** Each returns findings with `file:line`. You
   fix, and the maintainer decides what stands.
 - **The repo wins.** Where this file or `WORDPRESS-PLAN.md` sets a rule (its "Rules
@@ -88,7 +88,7 @@ Plugin paths below are under `wp-content/plugins/firehouse/`, laid out as in the
 | The synthesis prompt (`notebooklm/README.md`, the plugin's copy `shared/synthesis-prompt.txt`, and the plugin's prompt setting), the fixed instructions and markers Analyze results puts around the projects (`Analysis::messages()` in `includes/class-analysis.php`), and the format of the source it reads (`scripts/notebooklm-source.mjs`, `domain/class-notebook-source.php`, `shared/cases/notebooklm-source.json`) | `Prompt Engineer`. Run the old and new prompts on the same projects before switching |
 | The plugin's render path: `templates/**`, each block's `render.php` and the classes it calls for each request (such as `includes/class-explorer-page.php`, `includes/class-coverage-map.php` and `domain/class-search.php`), asset and block registration (`includes/class-frame.php`, `includes/class-blocks.php`), anything cached | `WordPress Performance Engineer`. Ignore its hosting advice: GSL runs the servers |
 | `src/content/**`, `wp-content/plugins/firehouse/shared/**`, the plugin's `domain/**`, `scripts/**` not routed above, and any other code or config | `Code Reviewer` |
-| `README.md`, and the editor and administrator runbooks (Phase 8; the FireHouse guide in `help/`), at the end of each phase, and a new or rewritten page of the guide | `Technical Writer` |
+| `README.md` and `docs/`, and the editor and administrator runbooks (Phase 8; the FireHouse guide in `help/`), at the end of each phase, and a new or rewritten page of the guide | `Technical Writer` |
 
 **Some routes follow the content, not the path.**
 
@@ -115,8 +115,8 @@ Record who decided, on what exact text, and when. A relayed "they said it's fine
 claim, not a sign-off.
 
 **At phase boundaries, not per change.** The `Codebase Archaeologist` checks the plan
-docs and the README against the code at the end of each phase; they have drifted
-before. The README is brought up to date then, and the `Technical Writer` reviews it. The `Codebase Onboarding Engineer` writes a code-grounded guide when a second
+docs, the README and `docs/` against the code at the end of each phase; they have drifted
+before. The README and `docs/` are brought up to date then, and the `Technical Writer` reviews it. The `Codebase Onboarding Engineer` writes a code-grounded guide when a second
 developer joins (after Phase 2 in the plan) and before maintenance passes to anyone
 else.
 

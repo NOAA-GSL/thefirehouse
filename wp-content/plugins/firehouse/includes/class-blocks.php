@@ -104,7 +104,7 @@ final class Blocks {
 	 * The portraits a team card on a FireHouse page can show, for its picker in the
 	 * block editor: every image attached to a page in the FireHouse tree that visitors
 	 * can see without a password, where a new one is attached by someone who can upload
-	 * (an administrator, as the README says), and those the page's cards already use,
+	 * (an administrator, as the FireHouse guide says), and those the page's cards already use,
 	 * as the import binds them. Only an image the About page would show
 	 * (About_Page::shows()). The FireHouse Editor role has no Media Library (decided 15
 	 * November), so this is the whole choice. None for any other post.

@@ -6,8 +6,8 @@ abstracts the data source (`src/content/adapters`), so "the survey feeds this" m
 "a JSON file shaped like `src/content/types.ts`, hand-exported from Qualtrics until
 Eric wires it live."
 
-Read alongside `README.md` ("What's not built yet") — this plan closes four of the
-five items listed there.
+Read alongside the `README.md` of its day ("What's not built yet", a list since
+taken out of the README) — this plan closes four of the five items listed there.
 
 ---
 

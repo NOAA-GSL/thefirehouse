@@ -10,7 +10,7 @@
 > gsl.noaa.gov. It changes through pull requests, so earlier versions are in its git
 > history.
 
-Read alongside `README.md` (what exists today) and `PLAN.md` (the walkthrough changes
+Read alongside `README.md` and `docs/` (what exists today) and `PLAN.md` (the walkthrough changes
 that produced it).
 
 ---
@@ -539,8 +539,8 @@ builds on it rather than on a generic `wp-env` site.
   throwaway WordPress. The local site's copy holds `tests/`, and Plugin Check reads it
   with the prefix rule that `phpcs.xml.dist` turns off for tests, so a test line that
   trips that rule needs a `phpcs:ignore` naming the code Plugin Check gives. Since 18
-  November a plain run there reports only the `Update URI` header, and the README's
-  command, which leaves that check out, reports nothing.
+  November a plain run there reports only the `Update URI` header, and
+  `docs/development.md`'s command, which leaves that check out, reports nothing.
 - **GSL's media library is not copied,** so images on GSL's own pages don't load
   locally. The theme's header, footer and logos do.
 
@@ -801,7 +801,7 @@ leaves a saved `AQ.` key unused, with Settings saying the site has no key.*
   "low" answered in 16 to 28 seconds, named no project wrongly, and drew each need
   from 2.1 to 2.8 projects, more than any other model; it was also the only one to
   give the entries behind each need, as the prompt then asked. It needs Cloudflare's Workers
-  Paid plan (README's deploy checklist). Cloudflare's page labels it
+  Paid plan (the README's deploy checklist, then). Cloudflare's page labels it
   "Cloudflare-hosted", not "Third-party" as it does the first Inkling, which goes to
   Thinking Machines' own service; that is to be confirmed with Cloudflare before
   production. OpenAI's gpt-oss-20b was tried too and left out: it drew nearly every
@@ -926,7 +926,7 @@ meeting. It
 also keeps the demo on GSL's infrastructure, the only place the site may run: hosting
 outside GSL is not allowed (see [Decisions so far](#decisions-so-far)).
 Build that copy with the test site's address as `VITE_SITE_URL` and with
-`VITE_NOINDEX=1`, which marks every page `noindex` (the README's Hosting section has
+`VITE_NOINDEX=1`, which marks every page `noindex` (`docs/react-site.md`'s Hosting section has
 both build commands). If the test site isn't ready in time, the fallback is running
 the build on the presenter's laptop and sharing the screen.
 
@@ -938,7 +938,7 @@ the build on the presenter's laptop and sharing the screen.
      job.
 3. **Turn the gov banner and footer back on.** A static page does not receive GSL's
    header and footer. *Done.*
-4. Finish the remaining items in the README's "Before this goes public" list: hero
+4. Finish the remaining items in the launch checklist (`docs/launch-checklist.md`): hero
    image, synthesis review, the team mailbox, the disclaimer's clearance and a sitemap.
    The synthesis review matters most: today's draft covers 4 of the 8 published
    projects. Stephanie and Emily reran it across all 8 on 27 October; it goes onto the
@@ -1200,7 +1200,7 @@ ones.
     web team), a theme that fires `wp_body_open` gets the link before its header
     (first on the page, or right after WordPress's toolbar for someone signed in), in
     a wrapper of its own that lends it the Firehouse tokens and focus ring and paints
-    nothing. GSL's theme gets the hook in its own repository (the README's checklist).
+    nothing. GSL's theme gets the hook in its own repository (the launch checklist).
     Without the hook the link stays at the top of the wrapper. GSL's theme has no
     skip link of its own; if it gets one, it should stand aside on FireHouse pages
     (body class `fh-page`), or a page has two, and the theme's may lead to a target
@@ -1611,7 +1611,7 @@ signed off on the frame.
   existing About page alone, so they change there once the new files are attached to the About
   page and an editor chooses them in the team card, or when a developer swaps the
   files in place with WP-CLI. Sites not yet
-  imported take the new files from the README's upload step.*
+  imported take the new files from the launch checklist's upload step.*
 - Rerun the frame's style and focus checks on the real pages. *Done 12 November, on the
   local copy against the site's build: every element in the main content of the
   landing, About, project, topic and not-found pages has the site's computed styles, at
@@ -1668,7 +1668,7 @@ its own (`DEFERRED`), loaded only on a page with the map.
     them, outside the form element, and join it by its ID, so the markup and CSS stay
     the site's. Without a script a select changes nothing until the form is sent, so
     the plugin adds a button that sends it, "Update results": new wording, for
-    Stephanie and Emily (README, Before this goes public). On a phone it takes a row
+    Stephanie and Emily (the launch checklist). On a phone it takes a row
     of its own. Clearing the search, removing a filter and clearing them all are
     links to the address without them, where the site has buttons; the script slice
     should keep them links and intercept them, so their role doesn't change under a
@@ -2003,7 +2003,7 @@ its own (`DEFERRED`), loaded only on a page with the map.
     codes are drawn on. Measured against the background pixels as drawn, the hero's
     and stats' text is 6.45:1 at the lowest on both sites (AA needs 4.5:1). The
     codes' contrast against their halo wasn't measured. The fallback states were
-    audited on the site only (README, "Accessibility").*
+    audited on the site only (`docs/accessibility.md`).*
 
 **Done when:** it reaches feature parity with the React site, every URL parameter
 behaves the same, and the accessibility snapshots match.
@@ -2449,9 +2449,8 @@ Stephanie and Emily, who approved it on 10 December; #75, its first version, was
 "done when" waits on others: the plugin on the test site, after GSL's security review;
 Stephanie and Emily's comparison with NotebookLM, with both running #79's prompt (Eric
 ran it in NotebookLM on 17 November, as a baseline for theirs); and a key, which a site gets only once NOAA approves the
-service (open question 7). Before production, the first real Google key is checked on
-the US multi-region endpoint (README, Before this goes public); its shape was checked,
-and widened, on 9 December (#92). Most models' replies don't give the
+service (open question 7). GSL's first real Google key worked on the US multi-region
+endpoint on 9 December, after its shape was checked, and widened, the same day (#92). Most models' replies don't give the
 entries behind each need, so the reviewer reads the projects a need names instead; the
 guide says so. Analyze results' part of the synthesis screen and the prompt on
 Settings, whose pull requests went to the AI service's reviewers, had the Section 508
@@ -2603,8 +2602,8 @@ Phases 6–7.
 - The About portraits come from the Media Library.
 - Revision history on projects and topic syntheses.
 - Unpublished records no longer shipping to browsers.
-- The federal chrome items in the README (gov banner, footer, privacy and
-  accessibility links) come from GSL's theme.
+- The federal chrome items (gov banner, footer, privacy and accessibility links) come
+  from GSL's theme.
 
 **Given up:**
 
@@ -2643,7 +2642,7 @@ Phases 6–7.
    that adds none, or one the server's request to itself goes around, wouldn't show
    there. The test that answers it: signed out, open a topic page that cites a
    project, hide that project, and reload the topic page; the project must be gone.
-   (The README's transient check is a separate thing: it covers the object cache that
+   (The launch checklist's transient check is a separate thing: it covers the object cache that
    Mark reviewed relies on, not pages.)*
 4. ~~Can the bridge go on the test site, restricted to GSL staff, by mid-November?~~
    *Not needed: the bridge is dropped (Eric, 20 November).*

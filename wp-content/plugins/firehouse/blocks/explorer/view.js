@@ -7,7 +7,7 @@
  *   searches the projects in the page's state with the site's own search.ts
  *   (`@firehouse/search`, bundled by scripts/plugin-assets.mjs). So it lists what the
  *   site lists, and what the server listed wherever PHP has the intl extension
- *   (README.md, Search).
+ *   (docs/plugin.md, Search).
  * - The address follows the query, written as the site writes it, with
  *   `history.replaceState`, so any view is still a link to share.
  * - Escape clears the search. Clearing the search, removing a filter and clearing
