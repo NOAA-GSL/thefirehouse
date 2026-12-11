@@ -37,7 +37,8 @@ const TOPIC = 'warning';
 /**
  * `top` is where the crop starts (the FireHouse bar), and it runs to the bottom of `end`
  * or for `height` pixels; `element` crops to one element instead, with a margin of the
- * page's background. Every crop stays inside the FireHouse area (.fh-app).
+ * page's background. Every crop stays inside the FireHouse area (.fh-app, not the
+ * skip link's wrapper).
  */
 const SHOTS = [
   { name: 'landing', path: '/firehouse/', top: '.fh-header', end: '.fh-hero' },
@@ -78,7 +79,8 @@ async function edges(page, selector, path) {
 }
 
 async function clip(page, shot) {
-  const area = await edges(page, '.fh-app', shot.path);
+  // Not the skip link's own wrapper, which a theme firing wp_body_open puts first.
+  const area = await edges(page, '.fh-app:not(.fh-app--skip)', shot.path);
   const inside = ({ left, top, right, bottom }) => {
     const x = Math.max(area.left, left);
     const y = Math.max(area.top, top);
