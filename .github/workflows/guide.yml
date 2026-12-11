@@ -1,0 +1,43 @@
+name: Guide
+
+# The guide follows the screens (CLAUDE.md). A pull request that changes the code behind a
+# FireHouse screen changes that screen's page of the FireHouse guide too, or its
+# description says why it doesn't need to, in a line starting "Guide unchanged:".
+# scripts/guide-follows-screens.mjs says which code each page describes. It runs again
+# when the description is edited, so adding that line clears it.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  guide:
+    runs-on: ubuntu-latest
+    steps:
+      # The pull request's merge commit and its first parent, the base branch as it is:
+      # the difference between them is the pull request. No step pushes, so the job's
+      # token isn't left in .git/config.
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # The description reaches the script through the environment, never the command
+      # line, so nothing written in it runs. The script needs no packages.
+      - name: Check the guide follows the screens
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/guide-follows-screens.mjs HEAD^1

@@ -24,6 +24,7 @@
     "plugin:zip": "node scripts/plugin-zip.mjs",
     "plugin:help": "node scripts/plugin-help.mjs",
     "plugin:help:check": "node scripts/plugin-help.mjs --check",
+    "guide:check": "node scripts/guide-follows-screens.mjs",
     "plugin:compare": "node scripts/compare-plugin.mjs",
     "seed": "node scripts/seed-bundle.mjs",
     "reference": "node scripts/capture-reference.mjs"
