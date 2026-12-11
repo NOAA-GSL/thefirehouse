@@ -1,9 +1,9 @@
 # CLAUDE.md
 
 Guidance for Claude Code in this repository. `README.md` introduces FireHouse, and
-`docs/` describes the site and the plugin as they are today; `WORDPRESS-PLAN.md` is the plan for moving it into GSL's WordPress as a plugin,
-with the decisions behind it. Read the plan's section on anything you're about to
-change.
+`docs/` describes the site and the plugin as they are today; `WORDPRESS-PLAN.md` is
+the plan for moving it into GSL's WordPress as a plugin, with the decisions behind it.
+Read the plan's section on anything you're about to change.
 
 ## Ground rules
 
@@ -65,7 +65,7 @@ maintainer names an agent, run that one.
   can cause gets a line in the plan, and any other Low or Info finding a line in the
   PR; neither gets code.
 - **Docs, per PR, get a line:** in the plan, where the item is listed, and in
-  `readme.txt`'s changelog. `README.md` is brought up to date at the end of each phase.
+  `readme.txt`'s changelog. `README.md` and `docs/` are brought up to date at the end of each phase.
 - **Reviewers report; they don't edit.** Each returns findings with `file:line`. You
   fix, and the maintainer decides what stands.
 - **The repo wins.** Where this file or `WORDPRESS-PLAN.md` sets a rule (its "Rules
@@ -116,7 +116,7 @@ claim, not a sign-off.
 
 **At phase boundaries, not per change.** The `Codebase Archaeologist` checks the plan
 docs, the README and `docs/` against the code at the end of each phase; they have drifted
-before. The README is brought up to date then, and the `Technical Writer` reviews it. The `Codebase Onboarding Engineer` writes a code-grounded guide when a second
+before. The README and `docs/` are brought up to date then, and the `Technical Writer` reviews it. The `Codebase Onboarding Engineer` writes a code-grounded guide when a second
 developer joins (after Phase 2 in the plan) and before maintenance passes to anyone
 else.
 

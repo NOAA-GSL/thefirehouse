@@ -2602,8 +2602,8 @@ Phases 6–7.
 - The About portraits come from the Media Library.
 - Revision history on projects and topic syntheses.
 - Unpublished records no longer shipping to browsers.
-- The federal chrome items in the launch checklist (gov banner, footer, privacy and
-  accessibility links) come from GSL's theme.
+- The federal chrome items (gov banner, footer, privacy and accessibility links) come
+  from GSL's theme.
 
 **Given up:**
 

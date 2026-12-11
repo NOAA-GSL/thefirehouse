@@ -258,7 +258,7 @@ stop the early connection, which a Content Security Policy doesn't govern. The p
 has no setting to change the tiles' host or turn them off. Another host means changing
 the basemap in shared/coverage-map.json and rebuilding the map's script; no tiles at
 all also means changing the map's drawing code and its early connection. The source
-repository's README describes both.
+repository's docs/coverage-map.md describes both.
 
 The tiles are Esri's World Light Gray Canvas and World Dark Gray Canvas basemaps. Esri's
 terms of use: https://www.esri.com/en-us/legal/terms/master-agreement. Esri's privacy
@@ -343,8 +343,10 @@ terms and privacy policies are above.
   each need in one topic area, ranked by project count, as a sentence that starts
   with what to do, with a table of the needs before the JSON. The NotebookLM source's
   title is spelled "The FireHouse".
-* The guide's "Installing and updating the plugin" links to the launch checklist, which
-  moved from the repository's README to `docs/launch-checklist.md`.
+* The guide's "Installing and updating the plugin" links to the launch checklist, and
+  this readme's coverage map section to `docs/coverage-map.md`: the detail in the
+  repository's README moved to `docs/`. The guide's synthesis page says that the
+  synthesis an import brings in shows as a draft until the team reviews one.
 
 = 0.3.4 =
 0.3.3 and the changes below, set as 0.3.4 on 9 December (Eric) for GSL's test site.

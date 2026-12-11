@@ -35,11 +35,12 @@ const PROJECT = 'california-tribal-advisors-share-contemporary-environmental';
 const TOPIC = 'warning';
 
 /**
- * `top` is where the crop starts (the FireHouse bar) and `height` how far it runs;
- * `element` crops to one element instead, with a margin of the page's background.
+ * `top` is where the crop starts (the FireHouse bar), and it runs to the bottom of `end`
+ * or for `height` pixels; `element` crops to one element instead, with a margin of the
+ * page's background. Every crop stays inside the FireHouse area (.fh-app).
  */
 const SHOTS = [
-  { name: 'landing', path: '/firehouse/', top: '.fh-header', height: 820 },
+  { name: 'landing', path: '/firehouse/', top: '.fh-header', end: '.fh-hero' },
   { name: 'coverage-map', path: '/firehouse/', element: '.fh-coverage-section' },
   { name: 'explorer', path: '/firehouse/projects/', top: '.fh-header', height: 900 },
   { name: 'project', path: `/firehouse/projects/${PROJECT}/`, top: '.fh-header', height: 760 },
@@ -64,24 +65,33 @@ async function webp(page, png) {
   return Buffer.from(data.slice(data.indexOf(',') + 1), 'base64');
 }
 
+/** An element's box in page coordinates, as { left, top, right, bottom }. */
+async function edges(page, selector, path) {
+  const box = await page.evaluate((found) => {
+    const element = document.querySelector(found);
+    if (!element) return null;
+    const rect = element.getBoundingClientRect();
+    return { left: rect.left + scrollX, top: rect.top + scrollY, right: rect.right + scrollX, bottom: rect.bottom + scrollY };
+  }, selector);
+  if (!box) throw new Error(`${selector} isn't on ${path}`);
+  return box;
+}
+
 async function clip(page, shot) {
-  const scrollY = await page.evaluate(() => window.scrollY);
+  const area = await edges(page, '.fh-app', shot.path);
+  const inside = ({ left, top, right, bottom }) => {
+    const x = Math.max(area.left, left);
+    const y = Math.max(area.top, top);
+    return { x, y, width: Math.min(area.right, right) - x, height: Math.min(area.bottom, bottom) - y };
+  };
   if (shot.element) {
-    const box = await page.locator(shot.element).first().boundingBox();
-    if (!box) throw new Error(`${shot.element} isn't on ${shot.path}`);
+    const box = await edges(page, shot.element, shot.path);
     const margin = 16;
-    return {
-      x: Math.max(0, box.x - margin),
-      y: Math.max(0, box.y + scrollY - margin),
-      width: box.width + 2 * margin,
-      height: box.height + 2 * margin,
-    };
+    return inside({ left: box.left - margin, top: box.top - margin, right: box.right + margin, bottom: box.bottom + margin });
   }
-  const box = await page.locator(shot.top).first().boundingBox();
-  if (!box) throw new Error(`${shot.top} isn't on ${shot.path}`);
-  const full = await page.evaluate(() => document.documentElement.scrollHeight);
-  const y = box.y + scrollY;
-  return { x: 0, y, width: 1280, height: Math.min(shot.height, full - y) };
+  const top = (await edges(page, shot.top, shot.path)).top;
+  const bottom = shot.end ? (await edges(page, shot.end, shot.path)).bottom : top + shot.height;
+  return inside({ left: area.left, top, right: area.right, bottom });
 }
 
 async function main() {

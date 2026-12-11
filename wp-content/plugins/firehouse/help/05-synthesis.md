@@ -6,7 +6,7 @@ How to make a new synthesis of the top needs, with Analyze results or in Noteboo
 
 ## What the synthesis is
 
-The synthesis reads every published project together and lists up to five needs in each topic area, each with how many projects raise it and which ones. It's the one place the site puts researchers' findings in other words, so nothing reaches the site until someone on the FireHouse team has reviewed it.
+The synthesis reads every published project together and lists up to five needs in each topic area, each with how many projects raise it and which ones. It's the one place the site puts researchers' findings in other words, so a new one reaches the site only once someone on the FireHouse team has reviewed it. Until the first does, the pages show the one the import brought in, labelled as a draft.
 
 Make a new one when projects have been published or taken off the site since the last.
 

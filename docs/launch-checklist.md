@@ -3,7 +3,7 @@
 What's still open before FireHouse goes up on gsl.noaa.gov. Finished items come off
 the list; git history and `WORDPRESS-PLAN.md` keep what was done and when.
 
-### Waiting on Stephanie and Emily, or on clearance
+## Waiting on Stephanie and Emily, or on clearance
 
 Record who confirmed what text, and when, for each.
 
@@ -68,7 +68,7 @@ Record who confirmed what text, and when, for each.
       review of the release that carries it. Then tick Accept submissions on FireHouse →
       Settings, which makes the Submit page.
 
-### On each site
+## On each site
 
 - [ ] **Upload the team's portraits before importing,** once their agreement above is
       recorded: `stephanie-hoekstra.webp` and `emily-wells.webp` from
@@ -134,7 +134,7 @@ Record who confirmed what text, and when, for each.
       must print `bool(true) bool(false)`. If the second is true too, two clicks at once
       could both publish: hold the release.
 
-### Before launch
+## Before launch
 
 - [ ] **GSL's theme fires `wp_body_open()`,** so FireHouse's skip link comes before the
       theme's header. The plugin's side is in (0.3.3); until the theme has the hook, the

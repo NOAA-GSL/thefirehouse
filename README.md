@@ -30,8 +30,9 @@ It runs as a WordPress plugin on GSL's sites, at `/firehouse/`.
 - **Keep researchers' words as they wrote them.** Projects are published verbatim.
   Nothing is invented: no citations, testimonials or takeaways the researchers didn't
   give.
-- **Keep people in charge of the synthesis.** Software can draft it, but nothing reaches
-  the site until the FireHouse team has checked it and marked it reviewed.
+- **Keep people in charge of the synthesis.** Software can draft it, but a new synthesis
+  reaches the site only once the FireHouse team has checked it and marked it reviewed.
+  Until their first one does, the site shows an earlier draft, labelled as a draft.
 - **Work for everyone.** Section 508 and WCAG 2.1 AA, on phones as well as desktops, and
   without JavaScript.
 - **Let the team run it.** Stephanie and Emily maintain the projects, wording and
@@ -71,7 +72,8 @@ published need, and the team behind it.
 
 **Survey form.** Researchers submit completed work through a form built into the plugin.
 Each submission arrives as a draft for the team to review, with its papers' DOIs looked
-up. The form stays off until it has been cleared.
+up. The form stays off until it has been cleared; until then, Submit a Finding goes to
+the team's Google Form.
 
 Every page has light and dark themes, and works without JavaScript.
 
@@ -81,8 +83,9 @@ Editors get a FireHouse menu in the WordPress dashboard, with the FireHouse guid
 every screen (FireHouse → Help).
 
 - **Projects:** the team's own fields above the researcher's answers, which stay
-  read-only. A project can be published only if its researchers recorded IRB approval
-  or an exemption, and a published project's address never changes.
+  read-only. A project can be published only if its researchers recorded Institutional
+  Review Board (IRB) approval or an exemption, and a published project's address never
+  changes.
 - **Topic areas:** each area's name and what it covers, on its own screen.
 - **Landing and About pages:** their words, edited in place in the block editor.
 - **Synthesis:** on a site with a Google API key, **Analyze results** sends the
@@ -91,20 +94,25 @@ every screen (FireHouse → Help).
   pasted in instead. FireHouse checks every draft (each need's count against the
   projects it names, and the order by count) before the team marks it reviewed and
   publishes it.
+- **Settings:** the site name, the button and link labels, the survey questions'
+  wording and the synthesis prompt.
 
 ![Analyze results on FireHouse → Synthesis: a model list with Gemini 3.8 Flash picked, and the Analyze results button](wp-content/plugins/firehouse/help/images/analyze-results.webp)
 
 ### For administrators
 
-Settings for the survey form and its questions' wording, the synthesis prompt and the
-Google API key; an Import screen that builds the FireHouse pages from a seed bundle; and
-Site Health checks for the services FireHouse reaches, search-engine visibility and page
+Two settings only administrators change: whether the survey form takes submissions,
+and the Google API key. An Import screen builds the FireHouse pages from a seed bundle,
+and Site Health checks the services FireHouse reaches, search-engine visibility and page
 caching.
+
+<a id="before-this-goes-public"></a>
 
 ## Status
 
 The plugin is built: every phase of [the plan](WORDPRESS-PLAN.md) up to the last.
-What's left is Phase 8: GSL's security review of each release, a screen-reader audit,
+Analyze results (Phase 7b) is signed off once Stephanie and Emily have compared a draft
+from it with NotebookLM's on the test site. What's left is Phase 8: GSL's security review of each release, a screen-reader audit,
 and the launch on gsl.noaa.gov. Wording, clearance and per-site setup that wait on
 people are in the [launch checklist](docs/launch-checklist.md).
 
@@ -112,11 +120,11 @@ people are in the [launch checklist](docs/launch-checklist.md).
 
 | Part | Where | What it is |
 |---|---|---|
-| The WordPress plugin | [`wp-content/plugins/firehouse/`](wp-content/plugins/firehouse/) | What runs on GSL's sites. PHP 8.1 and WordPress's own APIs, server-rendered blocks, and plain JavaScript through WordPress's Interactivity API, with no build step. [Code map](docs/plugin.md) |
+| The WordPress plugin | [`wp-content/plugins/firehouse/`](wp-content/plugins/firehouse/) | What runs on GSL's sites. PHP 8.1 or later and WordPress's own APIs, server-rendered blocks, and plain JavaScript through WordPress's Interactivity API. Nothing is built when it's installed: its CSS and its search and map scripts are generated from the React site and committed. [Code map](docs/plugin.md) |
 | The React site | [`src/`](src/) | The first FireHouse, in React, TypeScript and Vite. It isn't hosted: the plugin's stylesheets and assets are generated from it, and its pages are the reference the plugin is checked against. [More](docs/react-site.md) |
 | Shared data and tests | [`wp-content/plugins/firehouse/shared/`](wp-content/plugins/firehouse/shared/) | The vocabularies, schemas and test cases both read, so the two stay the same. |
 | Synthesis prompt | [`notebooklm/`](notebooklm/) | The team's prompt, how to run it in NotebookLM, and the record of every change to it. |
-| Survey import | [`scripts/import-survey.mjs`](scripts/import-survey.mjs) | Brings the Google Form's responses into the site's files until the plugin's form opens. [More](docs/survey-import.md) |
+| Survey import | [`scripts/import-survey.mjs`](scripts/import-survey.mjs) | Turns survey responses (today the team's "Submission Data" sheet, or a Qualtrics export) into the site's files, until the plugin's form opens. [More](docs/survey-import.md) |
 
 ## Getting started
 
@@ -128,6 +136,9 @@ bin/wp-init        # once: the local WordPress, at http://localhost:8090
 composer install
 composer test      # the plugin's PHP tests
 ```
+
+`bin/wp-init` needs Docker, bash, and a checkout of GSL's WordPress repository
+(NOAA-GSL/gsl-wordpress) beside this one, with its database running.
 
 [docs/development.md](docs/development.md) has every command, the local WordPress, and
 how a release is built. [CLAUDE.md](CLAUDE.md) lists the checks to run before a change
@@ -144,14 +155,13 @@ is done, and the review each kind of change gets.
 | [docs/development.md](docs/development.md) | Commands, the local WordPress, CI, and releases |
 | [docs/react-site.md](docs/react-site.md) | The React site: layout, design system, content layer, deviations from the design, hosting |
 | [docs/coverage-map.md](docs/coverage-map.md) | The coverage map, and the one outside service a visitor's browser reaches |
-| [docs/survey-import.md](docs/survey-import.md) | Importing the Google Form's responses, and what it keeps out |
+| [docs/survey-import.md](docs/survey-import.md) | Importing survey responses into the site's files, and what it keeps out |
 | [docs/accessibility.md](docs/accessibility.md) | How the pages meet WCAG 2.1 AA, and the audits |
 | [notebooklm/README.md](notebooklm/README.md) | The synthesis prompt and its change log |
 | [CLAUDE.md](CLAUDE.md) | Rules for changes, and the review each gets |
 
 The site and the plugin print the name as **FireHouse** (Stephanie and Emily's decision,
-relayed by Eric, 13 November); the code and the docs say `firehouse` and `Firehouse`,
-except where they quote what a page or screen shows.
+relayed by Eric, 13 November); the code says `firehouse` and `Firehouse`.
 
 ## License
 

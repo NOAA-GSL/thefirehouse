@@ -4,7 +4,6 @@ How the plugin's code is laid out, class by class. To run it locally, test it an
 release it, see [development.md](development.md); the plan and its decisions are in
 [`WORDPRESS-PLAN.md`](../WORDPRESS-PLAN.md).
 
-The site is moving into GSL's WordPress as a plugin; `WORDPRESS-PLAN.md` has the plan.
 The plugin sits at `wp-content/plugins/firehouse/`, the path it has in a WordPress
 install, the way GSL's own repository (NOAA-GSL/gsl-wordpress) keeps its theme.
 `firehouse.php` loads two folders: `includes/`, which works with WordPress's hooks,
