@@ -2449,9 +2449,8 @@ Stephanie and Emily, who approved it on 10 December; #75, its first version, was
 "done when" waits on others: the plugin on the test site, after GSL's security review;
 Stephanie and Emily's comparison with NotebookLM, with both running #79's prompt (Eric
 ran it in NotebookLM on 17 November, as a baseline for theirs); and a key, which a site gets only once NOAA approves the
-service (open question 7). Before production, the first real Google key is checked on
-the US multi-region endpoint (README, Before this goes public); its shape was checked,
-and widened, on 9 December (#92). Most models' replies don't give the
+service (open question 7). GSL's first real Google key worked on the US multi-region
+endpoint on 9 December, after its shape was checked, and widened, the same day (#92). Most models' replies don't give the
 entries behind each need, so the reviewer reads the projects a need names instead; the
 guide says so. Analyze results' part of the synthesis screen and the prompt on
 Settings, whose pull requests went to the AI service's reviewers, had the Section 508
