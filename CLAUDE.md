@@ -33,6 +33,9 @@ change.
   the landing and About pages' fields in the block editor (`assets/js/block-editor.js`),
   changes its page there in the same pull request, with `npm run plugin:help`, and its
   screenshot (`node scripts/help-screenshots.mjs`) when the screen looks different.
+  CI's Guide check (`npm run guide:check`, which says which code each page describes)
+  fails a pull request that changes a screen's code without one of its pages, unless
+  the description has a line starting `Guide unchanged:` that says why.
 
 ## Review agents
 

@@ -2500,7 +2500,10 @@ Phase 8's screen-reader audit covers them too.*
   into `help/help.json`. The plugin shows them at FireHouse → Help and, page by
   page, in each FireHouse screen's Help tab (`includes/class-help.php`). CI fails if
   `help.json` falls behind the pages, or if a FireHouse screen has no page, and a
-  change to a screen changes its page in the same pull request (CLAUDE.md). The
+  change to a screen changes its page in the same pull request (CLAUDE.md). Since 10
+  December CI's Guide check fails a pull request that changes a screen's code without
+  one of its pages, unless the description says why in a line starting
+  `Guide unchanged:` (`scripts/guide-follows-screens.mjs`). The
   editors' pages draw on Phase 6's review checklist; Stephanie and Emily check them in
   their review, and the survey form adds its own page in Phase 7a.*
 - Launch: close the Google Form and run the import script one last time, build the
