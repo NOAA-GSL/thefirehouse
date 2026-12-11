@@ -43,7 +43,7 @@ export function NotFoundPage() {
     // Two of the three SPA fallbacks (Apache, _redirects) answer an unknown URL with
     // HTTP 200 and this page, which is a soft 404 — search engines would happily index
     // one copy per bad link. The bucket-host `404.html` path sends a real 404 and
-    // doesn't need this, but the tag is harmless there. See README → Hosting.
+    // doesn't need this, but the tag is harmless there. See docs/react-site.md → Hosting.
     const meta = document.createElement('meta');
     meta.name = 'robots';
     meta.content = 'noindex';

@@ -343,6 +343,8 @@ terms and privacy policies are above.
   each need in one topic area, ranked by project count, as a sentence that starts
   with what to do, with a table of the needs before the JSON. The NotebookLM source's
   title is spelled "The FireHouse".
+* The guide's "Installing and updating the plugin" links to the launch checklist, which
+  moved from the repository's README to `docs/launch-checklist.md`.
 
 = 0.3.4 =
 0.3.3 and the changes below, set as 0.3.4 on 9 December (Eric) for GSL's test site.

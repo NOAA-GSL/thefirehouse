@@ -8,7 +8,7 @@
  *   PLUGIN_URL=http://localhost:8090 npm run plugin:compare
  *
  * It needs a WordPress running the plugin inside GSL's theme: the repository's
- * docker-compose stack, set up with `bin/wp-init` (README, The WordPress plugin). So
+ * docker-compose stack, set up with `bin/wp-init` (docs/development.md). So
  * it isn't part of CI. A page the plugin hasn't built yet shows the frame's placeholder,
  * or answers 404 where WordPress has no page there yet; it is listed as not built, not
  * compared. A page built but not yet comparable (UNCOMPARED) is listed with why.

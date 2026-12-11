@@ -14,7 +14,7 @@
  * holds something shaped like an email address, other than a team work address in
  * the About page's team mailbox field (scripts/email-shape.mjs). The Import
  * screen checks the same again. The About portraits aren't in it: an administrator
- * uploads them to the Media Library before importing (README.md).
+ * uploads them to the Media Library before importing (docs/launch-checklist.md).
  *
  * `firehouseSeed` marks the file's format, so the Import screen refuses any other JSON
  * file before checking its content.

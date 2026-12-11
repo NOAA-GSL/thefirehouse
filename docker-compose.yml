@@ -22,8 +22,8 @@ x-wordpress-env: &wordpress-env
   WORDPRESS_DB_PASSWORD: wordpress
   WORDPRESS_DB_NAME: wordpress
   WORDPRESS_DEBUG: 1
-  # Analyze results' Google API key, from .env, which git ignores (README.md, The
-  # WordPress plugin: "Analyze results needs a Google API key"). Left unset, the
+  # Analyze results' Google API key, from .env, which git ignores
+  # (docs/development.md, The local WordPress: "Analyze results needs a Google API key"). Left unset, the
   # plugin offers only the paste, unless a key is saved on FireHouse → Settings.
   FIREHOUSE_GOOGLE_PROJECT: ${FIREHOUSE_GOOGLE_PROJECT:-}
   FIREHOUSE_GOOGLE_API_KEY: ${FIREHOUSE_GOOGLE_API_KEY:-}

@@ -30,7 +30,7 @@ A zip of any other commit is on that commit's "WordPress plugin" run in the repo
 
 ## Analyze results
 
-Analyze results, on FireHouse → Synthesis, shows only on a site with a Google API key: a Google Cloud project ID and an API key from that project, for Gemini models on Google's Gemini Enterprise Agent Platform, formerly Vertex AI. Give the site one only once NOAA has approved the service; the [FireHouse repository's README](https://github.com/NOAA-GSL/thefirehouse#before-this-goes-public) says what to check first.
+Analyze results, on FireHouse → Synthesis, shows only on a site with a Google API key: a Google Cloud project ID and an API key from that project, for Gemini models on Google's Gemini Enterprise Agent Platform, formerly Vertex AI. Give the site one only once NOAA has approved the service; the [FireHouse launch checklist](https://github.com/NOAA-GSL/thefirehouse/blob/main/docs/launch-checklist.md) says what to check first.
 
 To save the key:
 
@@ -45,7 +45,7 @@ Only administrators see that section. The API key is sealed before it's saved an
 - **If saving says wp-config.php doesn't set its own AUTH_KEY and AUTH_SALT,** WordPress keeps those in the database, where a copy of it would unlock the API key, so it isn't saved. Ask whoever runs the server to set them, or to add the key to wp-config.php instead.
 - **If the section says the saved API key can't be read,** the site's salts have changed since it was saved, as they do when someone resets them. Type the API key again. If they were reset because the site may have been broken into, ask GSL's IT services to delete the old API key and make a new one, and type the new one.
 - **If a draft fails with "Google refused the key",** the API key may be wrong, expired, not bound to a service account or restricted to other APIs, or its service account may not have the role above in that project. Google says "API keys are not supported by this API" of any key it can't tie to a service account, whatever the reason. GSL's IT services can check.
-- **A key in wp-config.php** works too, as two lines whoever runs the server adds; the README says which. A key saved in Settings comes first: remove it there to use the one in wp-config.php.
+- **A key in wp-config.php** works too, as two lines whoever runs the server adds; the launch checklist says which. A key saved in Settings comes first: remove it there to use the one in wp-config.php.
 
 Analyze results runs in WordPress's scheduled events (WP-Cron), as a survey submission's DOI lookups do. If an editor says a draft never started, open **Tools → Site Health**: WordPress's own checks there say whether scheduled events are running late. Once the site has the key, FireHouse's Outside services check names aiplatform.us.rep.googleapis.com too.
 
