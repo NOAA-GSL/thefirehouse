@@ -60,6 +60,10 @@ describe('unfollowed', () => {
     expect(unfollowed(changed, pages).map(({ file }) => file)).toEqual([at('includes/class-settings.php')]);
   });
 
+  it('doesn\'t take a file named like a property of every object for screen code', () => {
+    expect(unfollowed([at('toString'), at('constructor'), at('__proto__')], pages)).toEqual([]);
+  });
+
   it('leaves out code no screen shows, and everything outside the plugin', () => {
     const changed = [at('includes/class-frame.php'), at('templates/firehouse.php'), 'src/pages/LandingPage.tsx', 'README.md'];
     expect(unfollowed(changed, pages)).toEqual([]);

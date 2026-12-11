@@ -124,7 +124,8 @@ export function unfollowed(changed, pages) {
     touched.has(`${HELP}/${name}.md`) || pageImages(pages[name] ?? '').some((image) => touched.has(image));
   return changed
     .filter((file) => file.startsWith(`${PLUGIN}/`))
-    .map((file) => ({ file, pages: SCREEN_CODE[file.slice(PLUGIN.length + 1)] }))
+    .map((file) => file.slice(PLUGIN.length + 1))
+    .map((path) => ({ file: `${PLUGIN}/${path}`, pages: Object.hasOwn(SCREEN_CODE, path) ? SCREEN_CODE[path] : undefined }))
     .filter(({ pages: names }) => names && !names.some(pageChanged));
 }
 
@@ -142,12 +143,14 @@ export function unchangedReason(body) {
   return null;
 }
 
+/** Separated by NUL, so git doesn't quote a path it would otherwise escape. */
 function changedFiles(base) {
-  const diff = execFileSync('git', ['diff', '--name-only', '--no-renames', `${base}...HEAD`], {
+  const diff = execFileSync('git', ['diff', '--name-only', '--no-renames', '-z', `${base}...HEAD`, '--'], {
     cwd: ROOT,
     encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
   });
-  return diff.split('\n').filter(Boolean);
+  return diff.split('\0').filter(Boolean);
 }
 
 function main(args) {
@@ -161,9 +164,10 @@ function main(args) {
     return 0;
   }
   const list = missed.map(({ file, pages }) => `  ${file}\n    ${pages.map((name) => `help/${name}.md`).join(', ')}`);
-  const reason = unchangedReason(process.env.PR_BODY);
-  if (reason) {
-    console.log(`Guide unchanged: ${reason}\n\nFor these files, whose pages didn't change:\n${list.join('\n')}`);
+  // The reason isn't echoed: the log would act on commands written into it, and the
+  // pull request shows it anyway.
+  if (unchangedReason(process.env.PR_BODY)) {
+    console.log(`The description says why the guide is unchanged, for these files:\n${list.join('\n')}`);
     return 0;
   }
   console.error(
