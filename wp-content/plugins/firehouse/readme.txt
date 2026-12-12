@@ -347,6 +347,8 @@ terms and privacy policies are above.
   this readme's coverage map section to `docs/coverage-map.md`: the detail in the
   repository's README moved to `docs/`. The guide's synthesis page says that the
   synthesis an import brings in shows as a draft until the team reviews one.
+* FireHouse → Synthesis's Download NotebookLM source button is now Download Submission
+  Content (Stephanie and Emily). It downloads the same file.
 
 = 0.3.4 =
 0.3.3 and the changes below, set as 0.3.4 on 9 December (Eric) for GSL's test site.

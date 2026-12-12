@@ -531,7 +531,7 @@ nothing from the database. Each class's docblock has the detail; this is the map
     until it's restored.
 - `Synthesis_Screen` is FireHouse → Synthesis, for whoever may publish a topic
   (`publish_fh_topics`: the FireHouse Editors and administrators).
-  - **Download NotebookLM source** (the admin-post action `firehouse_notebook_source`,
+  - **Download Submission Content** (the admin-post action `firehouse_notebook_source`,
     with a nonce) sends `firehouse-findings.md`, which `Notebook_Source` builds from
     the projects a visitor may see and the published topics.
   - A synthesis pasted below it (200 KB at most; a Markdown code fence around it is

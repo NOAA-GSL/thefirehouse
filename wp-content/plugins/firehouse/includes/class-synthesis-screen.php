@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Brings a synthesis made outside WordPress onto the topic pages, in the smallest form
  * the first release needs (decided by Eric, 16 November):
  *
- * 1. **Download NotebookLM source:** every published project, word for word
+ * 1. **Download Submission Content:** every published project, word for word
  *    (Notebook_Source), as the notebook's only source.
  * 2. **Check:** the JSON the team's prompt gives, pasted, is checked (Synthesis): its
  *    shape, that every project it names is one the site shows, each need's count,
@@ -793,7 +793,7 @@ final class Synthesis_Screen {
 	private static function source_section(): void {
 		$url = wp_nonce_url( admin_url( 'admin-post.php?action=' . self::DOWNLOAD ), self::DOWNLOAD );
 		echo '<h2>' . esc_html__( 'The source', 'firehouse' ) . '</h2>';
-		echo '<p><a class="button" href="' . esc_url( $url ) . '" aria-describedby="firehouse-source-description">' . esc_html__( 'Download NotebookLM source', 'firehouse' ) . '</a></p>';
+		echo '<p><a class="button" href="' . esc_url( $url ) . '" aria-describedby="firehouse-source-description">' . esc_html__( 'Download Submission Content', 'firehouse' ) . '</a></p>';
 		echo '<p class="description" id="firehouse-source-description">' . esc_html(
 			sprintf(
 				/* translators: %d: how many projects the site shows. */
