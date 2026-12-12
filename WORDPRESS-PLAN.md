@@ -642,7 +642,7 @@ responses arrive through the plugin's own form.
 
 WP-CLI commands may exist for developers, but nothing depends on them.
 
-The synthesis screen, FireHouse → Synthesis, offers **Download NotebookLM source**, a
+The synthesis screen, FireHouse → Synthesis, offers **Download Submission Content**, a
 port of `notebooklm-source.mjs`, for the paste-in fallback. It holds only published projects, so it should be the
 notebook's only source.
 
@@ -2289,7 +2289,9 @@ number of changes down: what isn't needed for it says *After launch*.
 - Download NotebookLM source, for the paste-in fallback. *Built 16 November
   (`domain/class-notebook-source.php`), held to `scripts/notebooklm-source.mjs` by
   `shared/cases/notebooklm-source.json`; on the local copy the two documents are the
-  same, byte for byte.*
+  same, byte for byte. The button is labelled **Download Submission
+  Content**: Stephanie and Emily asked to keep it under that name (issue
+  #95, relayed by Eric, 10 December).*
 - Submit buttons bound to the settings. *With the blocks staying and no core blocks
   allowed (above), no core button is on a FireHouse page: the blocks that print a
   Submit button store a link to the survey empty, and read the address from the
