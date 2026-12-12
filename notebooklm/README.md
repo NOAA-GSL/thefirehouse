@@ -24,7 +24,7 @@ synthesis page says how. Its prompt starts as the one below: the plugin's copy,
 `wp-content/plugins/firehouse/shared/synthesis-prompt.txt`, is held to it by a test,
 and FireHouse → Settings can change what the plugin sends.
 
-1. **Press Download NotebookLM source,** and start a new notebook: one used before
+1. **Press Download Submission Content,** and start a new notebook: one used before
    remembers its earlier answers and can repeat one. Upload the file you downloaded.
    It holds the projects the site shows, word for word. Never add the team's
    "Submission Data" sheet or a survey export: they hold submitters' emails, job

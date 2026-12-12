@@ -35,9 +35,9 @@ The reply is the model's, not the team's: read it as a draft. If it holds a char
 
 ## 1. Download the source
 
-Go to **FireHouse → Synthesis** and choose **Download NotebookLM source**. You get firehouse-findings.md: every published project, word for word, and the four topic areas.
+Go to **FireHouse → Synthesis** and choose **Download Submission Content**. You get firehouse-findings.md: every published project, word for word, and the four topic areas.
 
-![FireHouse → Synthesis, with the Download NotebookLM source button and the box for the synthesis](images/synthesis-screen.webp "FireHouse → Synthesis.")
+![FireHouse → Synthesis, with the Download Submission Content button and the box for the synthesis](images/synthesis-screen.webp "FireHouse → Synthesis.")
 
 ## 2. Run the prompt in NotebookLM
 
