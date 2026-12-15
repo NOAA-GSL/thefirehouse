@@ -19,8 +19,6 @@
  * @package Firehouse
  */
 
-declare( strict_types = 1 );
-
 use Firehouse\Agent_Platform;
 use Firehouse\Analysis;
 use Firehouse\Store;
