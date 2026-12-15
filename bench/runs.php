@@ -88,15 +88,27 @@ $firehouse_bench_public = array_map(
 );
 $firehouse_bench_all    = array();
 $firehouse_bench_slugs  = array();
+$firehouse_bench_names  = array();
 foreach ( Store::projects() as $firehouse_bench_project ) {
+	$firehouse_bench_slug  = (string) ( $firehouse_bench_project['fields']['slug'] ?? '' );
+	$firehouse_bench_id    = (string) ( $firehouse_bench_project['fields']['id'] ?? '' );
+	$firehouse_bench_shown = in_array( $firehouse_bench_project['post_id'], $firehouse_bench_public, true );
 	$firehouse_bench_all[] = array(
 		'ref'    => $firehouse_bench_project['post_id'],
-		'slug'   => (string) ( $firehouse_bench_project['fields']['slug'] ?? '' ),
-		'id'     => (string) ( $firehouse_bench_project['fields']['id'] ?? '' ),
+		'slug'   => $firehouse_bench_slug,
+		'id'     => $firehouse_bench_id,
 		'title'  => (string) ( $firehouse_bench_project['fields']['title'] ?? '' ),
-		'public' => in_array( $firehouse_bench_project['post_id'], $firehouse_bench_public, true ),
+		'public' => $firehouse_bench_shown,
 	);
-	$firehouse_bench_slugs[ (string) $firehouse_bench_project['post_id'] ] = (string) ( $firehouse_bench_project['fields']['slug'] ?? '' );
+	$firehouse_bench_slugs[ (string) $firehouse_bench_project['post_id'] ] = $firehouse_bench_slug;
+	// Each name the check takes for a published project, its page slug or response ID,
+	// to its slug: the tabulator reads the projects of a draft that fails the check by it.
+	if ( $firehouse_bench_shown && '' !== $firehouse_bench_slug ) {
+		$firehouse_bench_names[ $firehouse_bench_slug ] = $firehouse_bench_slug;
+		if ( '' !== $firehouse_bench_id ) {
+			$firehouse_bench_names[ $firehouse_bench_id ] = $firehouse_bench_slug;
+		}
+	}
 }
 
 $firehouse_bench_started = time();
@@ -112,6 +124,10 @@ $firehouse_bench_run     = array(
 		'sha256' => hash( 'sha256', $firehouse_bench_prompt ),
 	),
 	'projects' => count( $firehouse_bench_parts['projects'] ),
+	// What the model read, so runs made before and after a project changed aren't
+	// compared as if they read the same text.
+	'source'   => hash( 'sha256', $firehouse_bench_parts['intro'] . "\n" . implode( "\n", $firehouse_bench_parts['projects'] ) ),
+	'names'    => (object) $firehouse_bench_names,
 	'started'  => gmdate( 'c', $firehouse_bench_started ),
 	'seconds'  => time() - $firehouse_bench_started,
 ) + Analysis::outcome( $firehouse_bench_reply );

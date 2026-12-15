@@ -1,13 +1,12 @@
 # Prompt bench
 
 Tools for testing changes to the synthesis prompt before Stephanie and Emily sign off
-on them. The design is in the "Synthesis prompt experiment" doc; this folder holds the
-first piece of it, the repeat runs.
+on them. This folder holds the first piece, the repeat runs.
 
-One draft can't show whether a prompt change helped: on 11 December the same model,
-prompt and projects gave 12, then 7, then 5 one-project needs across three runs. So
-each prompt is run several times on the same published projects, and what holds steady
-is compared instead.
+One draft can't show whether a prompt change helped: the same model, prompt and
+projects can give quite different drafts from one run to the next. So each prompt is
+run several times on the same published projects, and what holds steady is compared
+instead.
 
 ## What's here
 
@@ -26,18 +25,18 @@ them. Those wait until Stephanie and Emily have read the list of goals.
 ## Running it
 
 Needs the local WordPress running (`bin/wp-init`, then `docker compose up -d`) with the
-8 published projects, and a Google API key in `.env` (`docs/development.md`, "Analyze
-results needs a Google API key"). The bench starts only a one-off WP-CLI container, so
-the running site is left as it is.
-Each run takes a few minutes and is billed to that key's project. From bash, at the
-repository's root:
+published projects, and a Google API key, on FireHouse → Settings or in `.env`
+(`docs/development.md`, "Analyze results needs a Google API key"). The bench starts
+only a one-off WP-CLI container, so the running site is left as it is. Each run takes
+a few minutes and is billed to that key's project. From bash, at the repository's
+root:
 
 ```sh
 # The approved prompt (the plugin's copy of notebooklm/README.md's), 5 runs on Flash.
 bench/run.sh approved gemini-3.8-flash 5 approved
 
 # A candidate: save it as a file in bench/prompts/ first.
-bench/run.sh bench/prompts/emily-dec-11.txt gemini-3.8-flash 5 emily-dec-11
+bench/run.sh bench/prompts/candidate.txt gemini-3.8-flash 5 candidate
 
 # The table, as Markdown; --csv gives each prompt's needs for a spreadsheet.
 node bench/tabulate.mjs
@@ -46,7 +45,9 @@ node bench/tabulate.mjs --csv > bench/out/needs.csv
 
 Each run checks that the site would accept the prompt as FireHouse → Settings does
 (UTF-8, no character that doesn't show, at most 20,000 characters). A run that gives
-no draft is saved with Google's reason and counted in the table.
+no draft is saved with the reason, such as Google's error or a reply with no JSON in
+it, and listed under the table. Each run also records a fingerprint of the projects
+it read, and the table says when runs under one label read different ones.
 
 ## What stays off GitHub
 
@@ -69,3 +70,8 @@ no survey download is read.
 A need is matched across drafts by its topic area and the projects it names, since its
 wording changes from run to run. That match is rough: two needs on the same projects
 count as one. The per-prompt lists under the table show each match's first wording.
+
+A draft that fails the check still counts in the needs columns. Its projects are read
+as the model named them, by page slug or response ID, and matched to slugs where the
+name is known, so its needs line up with the same needs in drafts that passed. The
+table says how many drafts failed.

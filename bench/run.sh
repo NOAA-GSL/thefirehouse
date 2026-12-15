@@ -8,10 +8,10 @@
 # the approved one in notebooklm/README.md), or a file under bench/prompts/, which git
 # ignores. <model> is one the synthesis screen offers, such as gemini-3.8-flash.
 # <label> names the prompt in the table bench/tabulate.mjs makes, such as "approved"
-# or "emily-dec-11".
+# or "candidate".
 #
 # Needs the local WordPress running (bin/wp-init, then docker compose up -d) with a
-# Google API key in .env (docs/development.md). Only a one-off WP-CLI container is
+# Google API key on FireHouse → Settings or in .env. Only a one-off WP-CLI container is
 # started (--no-deps), so the running site is left as it is. Each run takes a few
 # minutes and is billed to that key's Google Cloud project.
 set -euo pipefail

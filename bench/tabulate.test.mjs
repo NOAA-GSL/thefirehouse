@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { csv, markdown, needsOf, readRun, signature, summarize } from './tabulate.mjs';
+import { csv, markdown, needsOf, readRun, signature, slugOf, summarize } from './tabulate.mjs';
 
 const passed = (needs) => ({
   label: 'approved',
@@ -48,6 +48,42 @@ describe('needsOf', () => {
   });
 });
 
+describe('slugOf', () => {
+  const names = { ngfs: 'ngfs', 'fire-detection': 'fire-detection', R_12ab: 'fire-detection' };
+  it('takes a response ID to its slug, trimmed as the check trims it', () => {
+    expect(slugOf(' R_12ab ', names)).toBe('fire-detection');
+  });
+  it('takes a path to its last part', () => {
+    expect(slugOf('/projects/ngfs/', names)).toBe('ngfs');
+  });
+  it('leaves a name it does not know as written, trimmed', () => {
+    expect(slugOf(' Fire Weather ', names)).toBe('Fire Weather');
+    expect(slugOf('ngfs ')).toBe('ngfs');
+  });
+});
+
+describe('a draft that failed the check', () => {
+  const pass = passed({ observe: [{ text: 'Alerts', mentions: 2, projects: ['fire-detection', 'ngfs'] }] });
+  const fail = {
+    ...passed({}),
+    names: { ngfs: 'ngfs', 'fire-detection': 'fire-detection', R_12ab: 'fire-detection' },
+    json: JSON.stringify([{ topic: 'observe', topNeeds: [{ text: 'Alerts', mentions: 3, projects: ['/projects/ngfs', 'R_12ab '] }] }]),
+    check: { problems: ['A need says 3 projects but names 2.'], needs: {} },
+  };
+  it('names its projects by slug, so it matches the drafts that passed', () => {
+    const [group] = summarize([pass, pass, fail]);
+    expect([group.everyRun, group.oneRun, group.overlap]).toEqual([1, 0, 1]);
+  });
+  it('is read by the slugs other drafts name when its run has no names', () => {
+    const old = { ...fail, names: undefined, json: JSON.stringify([{ topic: 'observe', topNeeds: [{ text: 'Alerts', mentions: 2, projects: ['/projects/ngfs', 'fire-detection '] }] }]) };
+    const [group] = summarize([pass, pass, old]);
+    expect([group.everyRun, group.oneRun, group.overlap]).toEqual([1, 0, 1]);
+  });
+  it('is noted under the table', () => {
+    expect(markdown(summarize([pass, fail]))).toContain('1 of 2 drafts failed the check');
+  });
+});
+
 describe('signature', () => {
   it('ignores the order and repeats of projects', () => {
     expect(signature({ topic: 'observe', projects: ['b', 'a', 'b'] })).toBe('observe|a,b');
@@ -87,6 +123,17 @@ describe('output', () => {
   });
   it('escapes a pipe in a wording', () => {
     expect(markdown(summarize([passed({ observe: [{ text: 'a | b', mentions: 1, projects: ['x'] }] })]))).toContain('a \\| b');
+  });
+  it('keeps a wording with a line break on one row', () => {
+    const fail = { ...passed({}), json: JSON.stringify([{ topic: 'observe', topNeeds: [{ text: 'a\nb', mentions: 1, projects: ['x'] }] }]), check: { problems: ['x'], needs: {} } };
+    expect(markdown(summarize([fail]))).toContain('| a b |');
+  });
+  it('notes runs that read different projects', () => {
+    expect(markdown(summarize([{ ...run1, source: 's1' }, { ...run2, source: 's2' }]))).toContain('read 2 different sets of published projects');
+    expect(markdown(summarize([{ ...run1, source: 's1' }, { ...run2, source: 's1' }]))).not.toContain('different sets');
+  });
+  it('keeps a CSV cell that starts like a formula as text', () => {
+    expect(csv(summarize([passed({ observe: [{ text: '=HYPERLINK("x")', mentions: 1, projects: ['x'] }] })]))).toContain('"\'=HYPERLINK(""x"")"');
   });
   it('quotes CSV cells', () => {
     expect(csv(summarize([passed({ observe: [{ text: 'say "hi"', mentions: 1, projects: ['x'] }] })]))).toContain('"say ""hi"""');

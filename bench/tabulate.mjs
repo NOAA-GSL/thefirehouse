@@ -29,10 +29,25 @@ export function readRun(text) {
 }
 
 /**
- * A run's needs, each with its topic area: as the check read them when it passed, so
- * each project is named by its slug; otherwise as the model wrote them.
+ * A project as a draft that failed the check names it, by its slug where the run
+ * knows the name (runs.php's names: each project's page slug and response ID), so it
+ * matches the same need in a draft that passed. Trimmed, as the check trims it, and
+ * by its last part when it's a path such as /projects/ngfs.
  */
-export function needsOf(run) {
+export function slugOf(name, names = {}) {
+  const trimmed = String(name).trim();
+  if (Object.hasOwn(names, trimmed)) return names[trimmed];
+  const last = trimmed.replace(/\/+$/, '').split('/').pop();
+  return Object.hasOwn(names, last) ? names[last] : trimmed;
+}
+
+/**
+ * A run's needs, each with its topic area: as the check read them when it passed, so
+ * each project is named by its slug; otherwise as the model wrote them, each project
+ * by its slug where the name is known (the run's own names, or those summarize
+ * gathers from every run in the group).
+ */
+export function needsOf(run, names = run.names ?? {}) {
   const needs = [];
   if (run.check && run.check.problems.length === 0) {
     for (const [topic, list] of Object.entries(run.check.needs)) {
@@ -53,7 +68,7 @@ export function needsOf(run) {
         topic: String(area.topic ?? ''),
         text: String(need?.text ?? ''),
         mentions: need?.mentions,
-        projects: Array.isArray(need?.projects) ? need.projects.map(String) : [],
+        projects: Array.isArray(need?.projects) ? need.projects.map((name) => slugOf(name, names)) : [],
       });
     }
   }
@@ -91,7 +106,12 @@ export function summarize(runs) {
     .map((group) => {
       const done = group.runs.filter((run) => run.state === 'done');
       const passing = done.filter((run) => run.check && run.check.problems.length === 0);
-      const drafts = done.map((run) => needsOf(run));
+      // Every name a run in the group knows, and every slug a passing draft names, so a
+      // draft that failed the check is read by them even from a run without names.
+      const names = {};
+      for (const run of passing) for (const list of Object.values(run.check.needs)) for (const need of list) for (const slug of need.projects) names[slug] = slug;
+      for (const run of group.runs) Object.assign(names, run.names ?? {});
+      const drafts = done.map((run) => needsOf(run, names));
       const sets = drafts.map((needs) => new Set(needs.map(signature)));
       const recurring = new Map();
       drafts.forEach((needs, index) => {
@@ -112,6 +132,7 @@ export function summarize(runs) {
         label: group.label,
         model: group.model,
         prompts: [...new Set(group.runs.map((run) => run.prompt?.sha256))],
+        sources: [...new Set(group.runs.map((run) => run.source).filter(Boolean))],
         runs: group.runs.length,
         done: done.length,
         passing: passing.length,
@@ -127,6 +148,10 @@ export function summarize(runs) {
     });
 }
 
+// A Markdown table cell: on one line, its pipes escaped. A draft that failed the
+// check can hold a line break; one that passed can't.
+const inline = (value) => String(value).replace(/\r?\n|\r/g, ' ').replace(/\|/g, '\\|');
+
 export function markdown(groups) {
   const out = [];
   out.push('| Prompt | Model | Runs | Drafts | Pass the check | Needs per draft | One-project needs | Needs in every draft | Needs in one draft only | Overlap between drafts |');
@@ -141,17 +166,25 @@ export function markdown(groups) {
   for (const g of groups) {
     out.push('', `## ${g.label} on ${g.model}`, '');
     if (g.prompts.length > 1) out.push(`These runs used ${g.prompts.length} different prompt files under one label: compare them separately.`, '');
+    if (g.sources.length > 1) out.push(`These runs read ${g.sources.length} different sets of published projects: a project was published, unpublished or edited between them.`, '');
+    if (g.passing < g.done) out.push(`${g.done - g.passing} of ${g.done} drafts failed the check, so their needs are read as the model wrote them.`, '');
     for (const problem of g.failures) out.push(`- A run gave no draft: ${problem}`);
     if (g.failures.length) out.push('');
     out.push('| Drafts | Topic area | Projects | Wording (first seen) |', '|---|---|---|---|');
     for (const need of g.needs) {
-      out.push(`| ${need.runs} of ${g.done} | ${need.topic} | ${need.projects.join(', ')} | ${need.wordings[0].replace(/\|/g, '\\|')} |`);
+      out.push(`| ${need.runs} of ${g.done} | ${inline(need.topic)} | ${inline(need.projects.join(', '))} | ${inline(need.wordings[0])} |`);
     }
   }
   return `${out.join('\n')}\n`;
 }
 
-const cell = (value) => `"${String(value).replace(/"/g, '""')}"`;
+// A CSV cell, quoted. One that starts like a formula gets a ' first, so a
+// spreadsheet shows it as text: a need's wording is model output drawn from
+// researchers' text.
+const cell = (value) => {
+  const text = String(value);
+  return `"${(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
+};
 
 export function csv(groups) {
   const rows = [['Prompt', 'Model', 'Drafts it is in', 'Drafts', 'Topic area', 'Projects', 'Project count', 'Wording (first seen)', 'Other wordings']];
