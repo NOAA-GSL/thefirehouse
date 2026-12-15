@@ -338,6 +338,8 @@ terms and privacy policies are above.
 
 == Changelog ==
 
+= Unreleased =
+
 = 0.3.5 =
 0.3.4 and the changes below, set as 0.3.5 on 12 December (Eric) for GSL's test site.
 Its GitHub release stays a draft until it has passed GSL's security review.
