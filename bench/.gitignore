@@ -1,0 +1,5 @@
+# Prompt variants under test and the drafts they produce stay off GitHub: a prompt
+# change is the team's until Stephanie and Emily sign off on it, and drafts are
+# working copies, not findings.
+prompts/
+out/
