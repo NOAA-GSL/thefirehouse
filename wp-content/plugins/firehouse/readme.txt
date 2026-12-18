@@ -339,6 +339,9 @@ terms and privacy policies are above.
 == Changelog ==
 
 = Unreleased =
+* Repository only, nothing in the plugin changes: the lockfile's React Router, Vite and
+  semver move past their security advisories, and Dependabot opens one grouped
+  pull request a week for npm, Composer and the workflows' actions.
 
 = 0.3.5 =
 0.3.4 and the changes below, set as 0.3.5 on 12 December (Eric) for GSL's test site.
