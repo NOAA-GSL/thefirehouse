@@ -43,7 +43,7 @@ jobs:
     steps:
       # No step pushes, so the job's token isn't left in .git/config for later steps.
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
