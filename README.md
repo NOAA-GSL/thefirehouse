@@ -124,6 +124,7 @@ people are in the [launch checklist](docs/launch-checklist.md).
 | The React site | [`src/`](src/) | The first FireHouse, in React, TypeScript and Vite. It isn't hosted: the plugin's stylesheets and assets are generated from it, and its pages are the reference the plugin is checked against. [More](docs/react-site.md) |
 | Shared data and tests | [`wp-content/plugins/firehouse/shared/`](wp-content/plugins/firehouse/shared/) | The vocabularies, schemas and test cases both read, so the two stay the same. |
 | Synthesis prompt | [`notebooklm/`](notebooklm/) | The team's prompt, how to run it in NotebookLM, and the record of every change to it. |
+| Prompt bench | [`bench/`](bench/) | Runs a synthesis prompt several times on the local WordPress, as Analyze results would, and compares the drafts, so a change to the prompt is judged on more than one draft. [More](bench/README.md) |
 | Survey import | [`scripts/import-survey.mjs`](scripts/import-survey.mjs) | Turns survey responses (today the team's "Submission Data" sheet, or a Qualtrics export) into the site's files, until the plugin's form opens. [More](docs/survey-import.md) |
 
 ## Getting started

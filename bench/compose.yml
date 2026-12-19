@@ -1,0 +1,6 @@
+# Adds the bench to the WP-CLI container, read-only, for bench/run.sh. Used together
+# with ../docker-compose.yml, whose directory relative paths here start from.
+services:
+  wpcli:
+    volumes:
+      - ./bench:/var/www/bench:ro
