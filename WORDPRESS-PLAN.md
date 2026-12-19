@@ -2523,6 +2523,13 @@ Phase 8's screen-reader audit covers them too.*
   (`src/assets/logos/`); its link-preview image (`public/og-image.png`); the search
   module (`search.ts`, `derive.ts`); and the map module (`mapCanvas.ts`, `heat.ts`,
   the GACC boundaries).
+  *Until then the React site's packages stay current: Dependabot's alerts on 18
+  December were all React Router's, from the site's routing, which no GSL site runs,
+  and were cleared by updating the lockfile, which also moved Vite and semver past
+  advisories npm reported, with no generated file changed.
+  `.github/dependabot.yml` (Eric, 18 December) opens one grouped pull request a week
+  each for npm, Composer and the workflows' actions, with Leaflet and esbuild on their
+  own and a week's cooldown (AppSec review).*
 
 **Done when:** gsl.noaa.gov/firehouse is served by the plugin, and every address the
 React site has resolves there to the same content.
