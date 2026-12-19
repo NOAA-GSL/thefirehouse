@@ -25,7 +25,7 @@ jobs:
       # the difference between them is the pull request. No step pushes, so the job's
       # token isn't left in .git/config.
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 2
           persist-credentials: false
